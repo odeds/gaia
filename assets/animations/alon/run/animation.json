@@ -1,0 +1,42 @@
+{
+  "character": "alon",
+  "action": "run",
+  "frame_count": 25,
+  "frame_size": [
+    256,
+    256
+  ],
+  "columns": 5,
+  "rows": 5,
+  "source": "original AutoSprite v4",
+  "source_original": "animations/alon/run/alon_run_original.png",
+  "notes": "Existing generated poses; original maintained byte-for-byte, normalized 256x256 frames also provided.",
+  "sheet": "animations/alon/run/alon_run_sheet.png",
+  "frame_paths": [
+    "animations/alon/run/frames/alon_run_00.png",
+    "animations/alon/run/frames/alon_run_01.png",
+    "animations/alon/run/frames/alon_run_02.png",
+    "animations/alon/run/frames/alon_run_03.png",
+    "animations/alon/run/frames/alon_run_04.png",
+    "animations/alon/run/frames/alon_run_05.png",
+    "animations/alon/run/frames/alon_run_06.png",
+    "animations/alon/run/frames/alon_run_07.png",
+    "animations/alon/run/frames/alon_run_08.png",
+    "animations/alon/run/frames/alon_run_09.png",
+    "animations/alon/run/frames/alon_run_10.png",
+    "animations/alon/run/frames/alon_run_11.png",
+    "animations/alon/run/frames/alon_run_12.png",
+    "animations/alon/run/frames/alon_run_13.png",
+    "animations/alon/run/frames/alon_run_14.png",
+    "animations/alon/run/frames/alon_run_15.png",
+    "animations/alon/run/frames/alon_run_16.png",
+    "animations/alon/run/frames/alon_run_17.png",
+    "animations/alon/run/frames/alon_run_18.png",
+    "animations/alon/run/frames/alon_run_19.png",
+    "animations/alon/run/frames/alon_run_20.png",
+    "animations/alon/run/frames/alon_run_21.png",
+    "animations/alon/run/frames/alon_run_22.png",
+    "animations/alon/run/frames/alon_run_23.png",
+    "animations/alon/run/frames/alon_run_24.png"
+  ]
+}

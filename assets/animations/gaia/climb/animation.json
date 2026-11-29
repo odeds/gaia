@@ -1,0 +1,33 @@
+{
+  "character": "gaia",
+  "action": "climb",
+  "frame_count": 16,
+  "frame_size": [
+    256,
+    256
+  ],
+  "columns": 5,
+  "rows": 4,
+  "source": "new Gaia 4x4 art, white background isolated to alpha",
+  "source_original": "references/gaia_climb_generated_source_white_bg.png",
+  "notes": "Provisional: climbing gesture frames; segmentation and pose continuity need visual in-engine QA.",
+  "sheet": "animations/gaia/climb/gaia_climb_sheet.png",
+  "frame_paths": [
+    "animations/gaia/climb/frames/gaia_climb_00.png",
+    "animations/gaia/climb/frames/gaia_climb_01.png",
+    "animations/gaia/climb/frames/gaia_climb_02.png",
+    "animations/gaia/climb/frames/gaia_climb_03.png",
+    "animations/gaia/climb/frames/gaia_climb_04.png",
+    "animations/gaia/climb/frames/gaia_climb_05.png",
+    "animations/gaia/climb/frames/gaia_climb_06.png",
+    "animations/gaia/climb/frames/gaia_climb_07.png",
+    "animations/gaia/climb/frames/gaia_climb_08.png",
+    "animations/gaia/climb/frames/gaia_climb_09.png",
+    "animations/gaia/climb/frames/gaia_climb_10.png",
+    "animations/gaia/climb/frames/gaia_climb_11.png",
+    "animations/gaia/climb/frames/gaia_climb_12.png",
+    "animations/gaia/climb/frames/gaia_climb_13.png",
+    "animations/gaia/climb/frames/gaia_climb_14.png",
+    "animations/gaia/climb/frames/gaia_climb_15.png"
+  ]
+}

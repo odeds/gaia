@@ -1,0 +1,33 @@
+{
+  "character": "alon",
+  "action": "follow",
+  "frame_count": 16,
+  "frame_size": [
+    256,
+    256
+  ],
+  "columns": 5,
+  "rows": 4,
+  "source": "derived from Alon run frames",
+  "source_original": null,
+  "notes": "Same visual run poses, resampled to a 16-frame follow loop; adjust movement speed in engine.",
+  "sheet": "animations/alon/follow/alon_follow_sheet.png",
+  "frame_paths": [
+    "animations/alon/follow/frames/alon_follow_00.png",
+    "animations/alon/follow/frames/alon_follow_01.png",
+    "animations/alon/follow/frames/alon_follow_02.png",
+    "animations/alon/follow/frames/alon_follow_03.png",
+    "animations/alon/follow/frames/alon_follow_04.png",
+    "animations/alon/follow/frames/alon_follow_05.png",
+    "animations/alon/follow/frames/alon_follow_06.png",
+    "animations/alon/follow/frames/alon_follow_07.png",
+    "animations/alon/follow/frames/alon_follow_08.png",
+    "animations/alon/follow/frames/alon_follow_09.png",
+    "animations/alon/follow/frames/alon_follow_10.png",
+    "animations/alon/follow/frames/alon_follow_11.png",
+    "animations/alon/follow/frames/alon_follow_12.png",
+    "animations/alon/follow/frames/alon_follow_13.png",
+    "animations/alon/follow/frames/alon_follow_14.png",
+    "animations/alon/follow/frames/alon_follow_15.png"
+  ]
+}

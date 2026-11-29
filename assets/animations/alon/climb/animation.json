@@ -1,0 +1,33 @@
+{
+  "character": "alon",
+  "action": "climb",
+  "frame_count": 16,
+  "frame_size": [
+    256,
+    256
+  ],
+  "columns": 5,
+  "rows": 4,
+  "source": "provisional montage from Alon jump",
+  "source_original": null,
+  "notes": "PLACEHOLDER: arms-up jump poses used as climbing proxy. Replace with a real AutoSprite climbing cycle for production.",
+  "sheet": "animations/alon/climb/alon_climb_sheet.png",
+  "frame_paths": [
+    "animations/alon/climb/frames/alon_climb_00.png",
+    "animations/alon/climb/frames/alon_climb_01.png",
+    "animations/alon/climb/frames/alon_climb_02.png",
+    "animations/alon/climb/frames/alon_climb_03.png",
+    "animations/alon/climb/frames/alon_climb_04.png",
+    "animations/alon/climb/frames/alon_climb_05.png",
+    "animations/alon/climb/frames/alon_climb_06.png",
+    "animations/alon/climb/frames/alon_climb_07.png",
+    "animations/alon/climb/frames/alon_climb_08.png",
+    "animations/alon/climb/frames/alon_climb_09.png",
+    "animations/alon/climb/frames/alon_climb_10.png",
+    "animations/alon/climb/frames/alon_climb_11.png",
+    "animations/alon/climb/frames/alon_climb_12.png",
+    "animations/alon/climb/frames/alon_climb_13.png",
+    "animations/alon/climb/frames/alon_climb_14.png",
+    "animations/alon/climb/frames/alon_climb_15.png"
+  ]
+}

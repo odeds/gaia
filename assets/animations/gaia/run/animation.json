@@ -1,0 +1,42 @@
+{
+  "character": "gaia",
+  "action": "run",
+  "frame_count": 25,
+  "frame_size": [
+    256,
+    256
+  ],
+  "columns": 5,
+  "rows": 5,
+  "source": "original AutoSprite v4",
+  "source_original": "animations/gaia/run/gaia_run_original.png",
+  "notes": "Existing generated poses; original maintained byte-for-byte, normalized 256x256 frames also provided.",
+  "sheet": "animations/gaia/run/gaia_run_sheet.png",
+  "frame_paths": [
+    "animations/gaia/run/frames/gaia_run_00.png",
+    "animations/gaia/run/frames/gaia_run_01.png",
+    "animations/gaia/run/frames/gaia_run_02.png",
+    "animations/gaia/run/frames/gaia_run_03.png",
+    "animations/gaia/run/frames/gaia_run_04.png",
+    "animations/gaia/run/frames/gaia_run_05.png",
+    "animations/gaia/run/frames/gaia_run_06.png",
+    "animations/gaia/run/frames/gaia_run_07.png",
+    "animations/gaia/run/frames/gaia_run_08.png",
+    "animations/gaia/run/frames/gaia_run_09.png",
+    "animations/gaia/run/frames/gaia_run_10.png",
+    "animations/gaia/run/frames/gaia_run_11.png",
+    "animations/gaia/run/frames/gaia_run_12.png",
+    "animations/gaia/run/frames/gaia_run_13.png",
+    "animations/gaia/run/frames/gaia_run_14.png",
+    "animations/gaia/run/frames/gaia_run_15.png",
+    "animations/gaia/run/frames/gaia_run_16.png",
+    "animations/gaia/run/frames/gaia_run_17.png",
+    "animations/gaia/run/frames/gaia_run_18.png",
+    "animations/gaia/run/frames/gaia_run_19.png",
+    "animations/gaia/run/frames/gaia_run_20.png",
+    "animations/gaia/run/frames/gaia_run_21.png",
+    "animations/gaia/run/frames/gaia_run_22.png",
+    "animations/gaia/run/frames/gaia_run_23.png",
+    "animations/gaia/run/frames/gaia_run_24.png"
+  ]
+}

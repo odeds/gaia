@@ -1,0 +1,25 @@
+{
+  "character": "alon",
+  "action": "idle",
+  "frame_count": 8,
+  "frame_size": [
+    256,
+    256
+  ],
+  "columns": 5,
+  "rows": 2,
+  "source": "derived from Alon jump last-row standing poses",
+  "source_original": null,
+  "notes": "Provisional 8-frame idle bob; extracted original standing frames, no dedicated facial blink animation.",
+  "sheet": "animations/alon/idle/alon_idle_sheet.png",
+  "frame_paths": [
+    "animations/alon/idle/frames/alon_idle_00.png",
+    "animations/alon/idle/frames/alon_idle_01.png",
+    "animations/alon/idle/frames/alon_idle_02.png",
+    "animations/alon/idle/frames/alon_idle_03.png",
+    "animations/alon/idle/frames/alon_idle_04.png",
+    "animations/alon/idle/frames/alon_idle_05.png",
+    "animations/alon/idle/frames/alon_idle_06.png",
+    "animations/alon/idle/frames/alon_idle_07.png"
+  ]
+}

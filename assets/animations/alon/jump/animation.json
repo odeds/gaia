@@ -1,0 +1,42 @@
+{
+  "character": "alon",
+  "action": "jump",
+  "frame_count": 25,
+  "frame_size": [
+    256,
+    256
+  ],
+  "columns": 5,
+  "rows": 5,
+  "source": "original AutoSprite v4",
+  "source_original": "animations/alon/jump/alon_jump_original.png",
+  "notes": "Existing generated poses; original maintained byte-for-byte, normalized 256x256 frames also provided.",
+  "sheet": "animations/alon/jump/alon_jump_sheet.png",
+  "frame_paths": [
+    "animations/alon/jump/frames/alon_jump_00.png",
+    "animations/alon/jump/frames/alon_jump_01.png",
+    "animations/alon/jump/frames/alon_jump_02.png",
+    "animations/alon/jump/frames/alon_jump_03.png",
+    "animations/alon/jump/frames/alon_jump_04.png",
+    "animations/alon/jump/frames/alon_jump_05.png",
+    "animations/alon/jump/frames/alon_jump_06.png",
+    "animations/alon/jump/frames/alon_jump_07.png",
+    "animations/alon/jump/frames/alon_jump_08.png",
+    "animations/alon/jump/frames/alon_jump_09.png",
+    "animations/alon/jump/frames/alon_jump_10.png",
+    "animations/alon/jump/frames/alon_jump_11.png",
+    "animations/alon/jump/frames/alon_jump_12.png",
+    "animations/alon/jump/frames/alon_jump_13.png",
+    "animations/alon/jump/frames/alon_jump_14.png",
+    "animations/alon/jump/frames/alon_jump_15.png",
+    "animations/alon/jump/frames/alon_jump_16.png",
+    "animations/alon/jump/frames/alon_jump_17.png",
+    "animations/alon/jump/frames/alon_jump_18.png",
+    "animations/alon/jump/frames/alon_jump_19.png",
+    "animations/alon/jump/frames/alon_jump_20.png",
+    "animations/alon/jump/frames/alon_jump_21.png",
+    "animations/alon/jump/frames/alon_jump_22.png",
+    "animations/alon/jump/frames/alon_jump_23.png",
+    "animations/alon/jump/frames/alon_jump_24.png"
+  ]
+}

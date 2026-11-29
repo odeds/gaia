@@ -1,0 +1,25 @@
+{
+  "character": "gaia",
+  "action": "idle",
+  "frame_count": 8,
+  "frame_size": [
+    256,
+    256
+  ],
+  "columns": 5,
+  "rows": 2,
+  "source": "provisional derived from run sheet",
+  "source_original": null,
+  "notes": "Provisional: last row of source run sheets used for idle; evaluate visually.",
+  "sheet": "animations/gaia/idle/gaia_idle_sheet.png",
+  "frame_paths": [
+    "animations/gaia/idle/frames/gaia_idle_00.png",
+    "animations/gaia/idle/frames/gaia_idle_01.png",
+    "animations/gaia/idle/frames/gaia_idle_02.png",
+    "animations/gaia/idle/frames/gaia_idle_03.png",
+    "animations/gaia/idle/frames/gaia_idle_04.png",
+    "animations/gaia/idle/frames/gaia_idle_05.png",
+    "animations/gaia/idle/frames/gaia_idle_06.png",
+    "animations/gaia/idle/frames/gaia_idle_07.png"
+  ]
+}
