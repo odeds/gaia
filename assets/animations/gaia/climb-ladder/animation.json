@@ -1,0 +1,34 @@
+{
+  "character": "gaia",
+  "action": "climb-ladder",
+  "frame_count": 16,
+  "frame_rate": 18,
+  "frame_size": [
+    256,
+    256
+  ],
+  "columns": 5,
+  "rows": 4,
+  "source": "Gaia back-view ladder climb, 4x4 art on white, background removed to alpha and scaled so the standing frame matches idle (168px)",
+  "source_original": "Gaia's Enchanted Climbing Loop.png",
+  "notes": "Seen from behind, facing the ladder; used on ladders. Climbing walls use the side-on climb.",
+  "sheet": "animations/gaia/climb-ladder/gaia_climb-ladder_sheet.png",
+  "frame_paths": [
+    "animations/gaia/climb-ladder/frames/gaia_climb-ladder_00.png",
+    "animations/gaia/climb-ladder/frames/gaia_climb-ladder_01.png",
+    "animations/gaia/climb-ladder/frames/gaia_climb-ladder_02.png",
+    "animations/gaia/climb-ladder/frames/gaia_climb-ladder_03.png",
+    "animations/gaia/climb-ladder/frames/gaia_climb-ladder_04.png",
+    "animations/gaia/climb-ladder/frames/gaia_climb-ladder_05.png",
+    "animations/gaia/climb-ladder/frames/gaia_climb-ladder_06.png",
+    "animations/gaia/climb-ladder/frames/gaia_climb-ladder_07.png",
+    "animations/gaia/climb-ladder/frames/gaia_climb-ladder_08.png",
+    "animations/gaia/climb-ladder/frames/gaia_climb-ladder_09.png",
+    "animations/gaia/climb-ladder/frames/gaia_climb-ladder_10.png",
+    "animations/gaia/climb-ladder/frames/gaia_climb-ladder_11.png",
+    "animations/gaia/climb-ladder/frames/gaia_climb-ladder_12.png",
+    "animations/gaia/climb-ladder/frames/gaia_climb-ladder_13.png",
+    "animations/gaia/climb-ladder/frames/gaia_climb-ladder_14.png",
+    "animations/gaia/climb-ladder/frames/gaia_climb-ladder_15.png"
+  ]
+}

@@ -20,7 +20,10 @@ type Shot struct {
 	Name   string
 	Right  bool // hold the right arrow
 	Up     bool // hold the up arrow (climb)
-	JumpAt int  // press jump on this update (0: never)
+	Down   bool // hold the down arrow (climb down from a ladder top)
+	// HoldFrom delays holding Up/Down until this update (0: from the start).
+	HoldFrom int
+	JumpAt   int // press jump on this update (0: never)
 }
 
 type shooter struct {
@@ -43,7 +46,7 @@ func (s *shooter) Update() error {
 		s.players.Teleport(shot.X, 200)
 		tick := &s.tick
 		s.input = func() player.Input {
-			return player.Input{Right: shot.Right, Up: shot.Up, Jump: shot.JumpAt > 0 && *tick == shot.JumpAt}
+			return player.Input{Right: shot.Right, Up: shot.Up && *tick >= shot.HoldFrom, Down: shot.Down && *tick >= shot.HoldFrom, Jump: shot.JumpAt > 0 && *tick == shot.JumpAt}
 		}
 	}
 	s.tick++

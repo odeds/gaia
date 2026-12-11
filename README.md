@@ -70,14 +70,13 @@ Where a sprite's top is covered in opaque leaves and flowers the measurement
 cannot tell from the ground, set `"surface_y"` (source pixels from the
 sprite's top) to the walking line by hand.
 
-On ladders Gaia uses the `climb-ladder` animation (seen from behind, facing
-the ladder) when `assets/animations/gaia/climb-ladder/` exists, laid out like
-the other animations (`animation.json` with `"action": "climb-ladder"` and its
-frames). Until then she uses the side-on `climb`, which climbing walls keep.
+On ladders Gaia climbs facing the ladder, seen from behind (the
+`climb-ladder` animation); on climbing walls she uses the side-on `climb`.
+A character without a `climb-ladder` animation uses `climb` on ladders too.
 
 ## Checking the levels
 
 `make shots` renders screenshots along both levels into `shots/`, and
 `go run ./cmd/shots -scenes -out shots` captures a few scripted moments
-(running, jumping, a trampoline, a ladder, both finishes). `go test ./...`
+(running, jumping, a trampoline, ladders and a climbing wall, both finishes). `go test ./...`
 includes a check that every platform, treat and the finish can be reached.

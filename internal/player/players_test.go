@@ -223,3 +223,29 @@ func TestNobodyStandsBesideATrampolinesRim(t *testing.T) {
 		t.Fatalf("bounced on the empty margin beside the trampoline at x=%v", gaia.x)
 	}
 }
+
+// Gaia climbs a ladder facing it, and a climbing wall side-on.
+func TestClimbAnimationFacesLaddersAndWalls(t *testing.T) {
+	catalog := loadCatalog(t)
+	for _, c := range []struct{ id, want string }{
+		{"circus/rope-ladder", ladderClimb},
+		{"circus/climb-wall-rope", "climb"},
+	} {
+		p, err := New(catalog)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sprite, _ := catalog.Sprite(c.id)
+		height := float64(sprite.Image.Bounds().Dy()) * 2
+		floor := level.DefaultHeight - GroundInset
+		currentLevel := &level.Level{Width: 2000, Height: level.DefaultHeight}
+		frame := level.Frame{Placements: []level.Placement{{AssetID: c.id, X: 180, Y: floor - height, Scale: 2}}}
+		p.gaia.x = 180 + float64(sprite.Image.Bounds().Dx())
+		for i := 0; i < 30; i++ {
+			p.Update(1.0/60, Input{Up: true}, currentLevel, frame)
+		}
+		if !p.gaia.climbing || p.gaia.animation != c.want {
+			t.Errorf("%s: climbing=%v animation=%q, want %q", c.id, p.gaia.climbing, p.gaia.animation, c.want)
+		}
+	}
+}
