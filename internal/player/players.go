@@ -8,28 +8,55 @@ import (
 	"gaia.com/internal/camera"
 	"gaia.com/internal/level"
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
 const (
-	spriteScale        = 0.5
-	gaiaMoveSpeed      = 250.0
-	alonMoveSpeed      = 320.0
-	jumpVelocity       = -520.0
-	gravity            = 1250.0
-	groundInset        = 22.0
-	followDistance     = 88.0
-	animationFrameRate = 10.0
+	spriteScale    = 0.68
+	climbScale     = 0.8 // climb frames are drawn larger inside their 256px cells
+	gaiaMoveSpeed  = 280.0
+	alonMoveSpeed  = 340.0
+	JumpVelocity   = -640.0
+	BounceVelocity = -1020.0
+	Gravity        = 1500.0
+	MoveSpeed      = gaiaMoveSpeed
+	climbSpeed     = 210.0
+	// GroundInset: the floor sits this far above the bottom of the level,
+	// leaving room for the ground tiles drawn under it.
+	GroundInset    = 120.0
+	footHalfWidth  = 22.0 // how far from the centre the feet still count as standing
+	coyoteTime     = 0.1  // grace period to jump after walking off an edge
+	jumpBufferTime = 0.12 // a jump pressed just before landing still counts
+	followDistance = 95.0
+	BodyHeight     = 112.0 // Gaia's drawn height, for pickups and hoops
+	animationFPS   = 10.0
+	startX         = 220.0
 )
 
+// JumpApex is how high a normal jump lifts the feet.
+func JumpApex() float64 { return JumpVelocity * JumpVelocity / (2 * Gravity) }
+
+// BounceApex is how high a trampoline launch lifts the feet.
+func BounceApex() float64 { return BounceVelocity * BounceVelocity / (2 * Gravity) }
+
+// Input is what the player is pressing this frame.
+type Input struct {
+	Left, Right, Up, Down bool
+	Jump                  bool // Space pressed this frame
+	UpPressed             bool // Up/W pressed this frame: jumps unless on a ladder
+}
+
 type actor struct {
-	x           float64
-	y           float64
-	velocityY   float64
-	facingLeft  bool
-	onGround    bool
-	animation   string
-	animSeconds float64
+	x, y, vx, vy float64
+	facingLeft   bool
+	onGround     bool
+	climbing     bool
+	animation    string
+	animSeconds  float64
+	airSeconds   float64
+	squash       float64 // >0 squashed (landing), <0 stretched (take-off)
+	leaping      bool    // Alon's catch-up leap: horizontal speed is fixed
+	jumpDelay    float64 // Alon copies Gaia's jumps after this delay
+	stuckSeconds float64 // Alon: time Gaia has been somewhere he can't walk to
 }
 
 func (a *actor) setAnimation(animation string) {
@@ -40,164 +67,514 @@ func (a *actor) setAnimation(animation string) {
 	a.animSeconds = 0
 }
 
+// Bounce reports a character landing on a trampoline.
+type Bounce struct {
+	Index int
+	X, Y  float64
+	Gaia  bool
+}
+
+// Events reports what happened during an update, for sounds and effects.
+type Events struct {
+	Jumped       bool
+	Landed       bool
+	LandX, LandY float64
+	Bounces      []Bounce
+}
+
 type Players struct {
-	catalog *assets.Catalog
-	gaia    actor
-	alon    actor
+	catalog    *assets.Catalog
+	gaia       actor
+	alon       actor
+	jumpBuffer float64
+	shadow     *ebiten.Image
 }
 
 func New(catalog *assets.Catalog) (*Players, error) {
 	for _, animation := range [][2]string{
-		{"gaia", "idle"},
-		{"gaia", "run"},
-		{"gaia", "jump"},
-		{"alon", "idle"},
-		{"alon", "follow"},
+		{"gaia", "idle"}, {"gaia", "run"}, {"gaia", "jump"}, {"gaia", "climb"},
+		{"alon", "idle"}, {"alon", "follow"}, {"alon", "jump"},
 	} {
 		if _, ok := catalog.Animation(animation[0], animation[1]); !ok {
 			return nil, fmt.Errorf("required player animation %s/%s is missing", animation[0], animation[1])
 		}
 	}
-	return &Players{
-		catalog: catalog,
-		gaia:    actor{x: 220, y: level.DefaultHeight - groundInset, onGround: true, animation: "idle"},
-		alon:    actor{x: 130, y: level.DefaultHeight - groundInset, onGround: true, animation: "idle"},
-	}, nil
+	p := &Players{catalog: catalog, shadow: shadowImage()}
+	p.Reset()
+	return p, nil
 }
 
-func (p *Players) Update(delta float64, currentLevel *level.Level, frame level.Frame) {
-	if delta <= 0 {
-		return
+// Reset puts both characters back at the level start, standing.
+func (p *Players) Reset() {
+	floor := level.DefaultHeight - GroundInset
+	p.gaia = actor{x: startX, y: floor, onGround: true, animation: "idle"}
+	p.alon = actor{x: startX - followDistance, y: floor, onGround: true, animation: "idle"}
+	p.jumpBuffer = 0
+}
+
+// Teleport drops both characters at x (Gaia) and just behind her (Alon),
+// falling from y. Used by the screenshot tool.
+func (p *Players) Teleport(x, y float64) {
+	p.gaia = actor{x: x, y: y, animation: "idle"}
+	p.alon = actor{x: x - followDistance, y: y, animation: "idle"}
+}
+
+// Idle keeps both characters standing (used while the celebration plays);
+// they still finish any fall so nobody freezes in mid-air.
+func (p *Players) Idle(delta float64, currentLevel *level.Level, frame level.Frame) {
+	for _, a := range []*actor{&p.gaia, &p.alon} {
+		a.vx = 0
+		a.climbing = false
+		p.updateVertical(a, currentLevel, frame, delta, nil, false)
+		if a.onGround {
+			a.setAnimation("idle")
+		}
+		a.animSeconds += delta
+		a.squash *= math.Exp(-10 * delta)
 	}
-	const maxDelta = 1.0 / 20
-	delta = min(delta, maxDelta)
+}
+
+func (p *Players) Update(delta float64, in Input, currentLevel *level.Level, frame level.Frame) Events {
+	var events Events
+	if delta <= 0 {
+		return events
+	}
+	delta = min(delta, 1.0/20)
+	g := &p.gaia
+
 	move := 0.0
-	if ebiten.IsKeyPressed(ebiten.KeyArrowLeft) || ebiten.IsKeyPressed(ebiten.KeyA) {
+	if in.Left {
 		move--
 	}
-	if ebiten.IsKeyPressed(ebiten.KeyArrowRight) || ebiten.IsKeyPressed(ebiten.KeyD) {
+	if in.Right {
 		move++
 	}
-	previousGaiaX := p.gaia.x
-	p.gaia.x += move * gaiaMoveSpeed * delta
-	p.gaia.x = min(max(p.gaia.x, 0), float64(currentLevel.Width))
-	gaiaMoving := p.gaia.x != previousGaiaX
 	if move != 0 {
-		p.gaia.facingLeft = move < 0
+		g.facingLeft = move < 0
 	}
-	if inpututil.IsKeyJustPressed(ebiten.KeySpace) && p.gaia.onGround ||
-		inpututil.IsKeyJustPressed(ebiten.KeyArrowUp) && p.gaia.onGround ||
-		inpututil.IsKeyJustPressed(ebiten.KeyW) && p.gaia.onGround {
-		p.gaia.velocityY = jumpVelocity
-		p.gaia.onGround = false
+	ladder, onLadder := p.ladderAt(g, frame)
+	if in.Jump || in.UpPressed && !onLadder {
+		p.jumpBuffer = jumpBufferTime
+	} else {
+		p.jumpBuffer = max(0, p.jumpBuffer-delta)
 	}
-	p.updateVertical(&p.gaia, currentLevel, frame, delta)
-	gaiaAnimation := "idle"
-	if !p.gaia.onGround {
-		gaiaAnimation = "jump"
-	} else if gaiaMoving {
-		gaiaAnimation = "run"
-	}
-	p.gaia.setAnimation(gaiaAnimation)
-	p.gaia.animSeconds += delta
-
-	direction := 1.0
-	if p.gaia.facingLeft {
-		direction = -1
-	}
-	targetX := p.gaia.x - direction*followDistance
-	distance := targetX - p.alon.x
-	following := math.Abs(distance) > 8
-	if following {
-		p.alon.x += math.Copysign(min(math.Abs(distance), alonMoveSpeed*delta), distance)
-		p.alon.facingLeft = distance < 0
-	}
-	p.alon.setAnimation(followerAnimation(distance, gaiaMoving))
-	p.alon.x = min(max(p.alon.x, 0), float64(currentLevel.Width))
-	p.updateVertical(&p.alon, currentLevel, frame, delta)
-	p.alon.animSeconds += delta
-}
-
-func followerAnimation(distance float64, leaderMoving bool) string {
-	if math.Abs(distance) > 8 || leaderMoving {
-		return "follow"
-	}
-	return "idle"
-}
-
-func (p *Players) updateVertical(actor *actor, currentLevel *level.Level, frame level.Frame, delta float64) {
-	previousY := actor.y
-	if !actor.onGround {
-		actor.velocityY += gravity * delta
-		actor.y += actor.velocityY * delta
+	if !g.climbing && onLadder && (in.Up && g.y > ladder.top+4 || in.Down && g.onGround && math.Abs(g.y-ladder.top) < 2) {
+		g.climbing = true
+		g.onGround = false
+		g.vy = 0
 	}
 
-	landingY := float64(currentLevel.Height) - groundInset
-	landed := actor.velocityY >= 0 && previousY <= landingY && actor.y >= landingY
-	for _, placement := range frame.Placements {
-		sprite, exists := p.catalog.Sprite(placement.AssetID)
-		if !exists || !sprite.Solid {
-			continue
-		}
-		left := placement.X
-		right := left + float64(sprite.Image.Bounds().Dx())*placement.Scale
-		actorLeft := actor.x - 42
-		actorRight := actor.x + 42
-		top := placement.Y
-		if actorRight > left && actorLeft < right && actor.velocityY >= 0 &&
-			previousY <= top && actor.y >= top && (!landed || top < landingY) {
-			landingY = top
-			landed = true
+	previousX := g.x
+	if g.climbing {
+		p.climb(g, in, ladder, onLadder, move, delta, currentLevel, frame)
+	} else {
+		g.x += move * gaiaMoveSpeed * delta
+	}
+	g.x = min(max(g.x, 20), float64(currentLevel.Width)-20)
+	gaiaMoving := math.Abs(g.x-previousX) > 0.01
+
+	if !g.climbing && p.jumpBuffer > 0 && (g.onGround || g.airSeconds < coyoteTime && g.vy >= 0) {
+		p.jumpBuffer = 0
+		g.vy = JumpVelocity
+		g.onGround = false
+		g.airSeconds = coyoteTime // no second coyote jump
+		g.squash = -0.12
+		events.Jumped = true
+		if math.Abs(p.alon.x-g.x) < 320 && p.alon.onGround {
+			p.alon.jumpDelay = 0.12
 		}
 	}
-	if landed {
-		actor.y = landingY
-		actor.velocityY = 0
-		actor.onGround = true
+	if !g.climbing {
+		wasAir := !g.onGround
+		fallSpeed := g.vy
+		p.updateVertical(g, currentLevel, frame, delta, &events, true)
+		if wasAir && g.onGround && g.vy == 0 {
+			if fallSpeed > 250 {
+				events.Landed = true
+				events.LandX, events.LandY = g.x, g.y
+				g.squash = min(0.22, fallSpeed/4500)
+			}
+		}
+	}
+
+	switch {
+	case g.climbing:
+		g.setAnimation("climb")
+		if in.Up || in.Down || move != 0 {
+			g.animSeconds += delta
+		}
+	case !g.onGround:
+		g.setAnimation("jump")
+		g.animSeconds += delta
+	case gaiaMoving:
+		g.setAnimation("run")
+		g.animSeconds += delta
+	default:
+		g.setAnimation("idle")
+		g.animSeconds += delta
+	}
+	g.squash *= math.Exp(-10 * delta)
+
+	p.updateAlon(delta, gaiaMoving, currentLevel, frame, &events)
+	return events
+}
+
+// climb moves Gaia on a ladder: up/down climbs, reaching the top steps
+// off onto it, jumping or walking sideways lets go.
+func (p *Players) climb(g *actor, in Input, ladder ladderZone, onLadder bool, move, delta float64, currentLevel *level.Level, frame level.Frame) {
+	if !onLadder {
+		g.climbing = false
 		return
 	}
-	actor.onGround = false
+	if p.jumpBuffer > 0 {
+		p.jumpBuffer = 0
+		g.climbing = false
+		g.vy = JumpVelocity * 0.85
+		return
+	}
+	center := (ladder.left + ladder.right) / 2
+	g.x += (center - g.x) * min(1, 10*delta)
+	if move != 0 && !in.Up && !in.Down {
+		g.climbing = false
+		g.vy = 0
+		g.x += move * gaiaMoveSpeed * delta
+		return
+	}
+	if in.Up {
+		g.y -= climbSpeed * delta
+		if g.y <= ladder.top {
+			g.y = ladder.top
+			g.climbing = false
+			g.onGround = true
+			g.vy = 0
+		}
+	}
+	if in.Down {
+		g.y += climbSpeed * delta
+		if ground := p.surfaceBelow(g.x, g.y-1, currentLevel, frame); g.y >= ground {
+			g.y = ground
+			g.climbing = false
+			g.onGround = true
+		}
+	}
 }
 
-func (p *Players) Draw(screen *ebiten.Image, view camera.Camera) {
+func (p *Players) updateAlon(delta float64, gaiaMoving bool, currentLevel *level.Level, frame level.Frame, events *Events) {
+	g, a := &p.gaia, &p.alon
+	direction := 1.0
+	if g.facingLeft {
+		direction = -1
+	}
+	targetX := g.x - direction*followDistance
+	distance := targetX - a.x
+
+	// Gaia is somewhere Alon can't walk to (a platform, a ladder top): after
+	// a moment he leaps to her. He also leaps when he falls far behind.
+	gaiaSettled := g.onGround && !g.climbing
+	if a.onGround && gaiaSettled && (g.y < a.y-40 || g.y > a.y+40) && math.Abs(g.x-a.x) < 420 {
+		a.stuckSeconds += delta
+	} else {
+		a.stuckSeconds = 0
+	}
+	if a.onGround && (a.stuckSeconds > 0.35 || math.Abs(distance) > 520 && gaiaSettled) {
+		p.leap(a, g.x-direction*30, g.y)
+	}
+	if a.jumpDelay > 0 {
+		a.jumpDelay -= delta
+		if a.jumpDelay <= 0 && a.onGround {
+			a.vy = JumpVelocity * 0.95
+			a.onGround = false
+			a.squash = -0.12
+		}
+	}
+
+	// On a platform with Gaia, Alon stays on it instead of walking off.
+	if a.onGround && math.Abs(a.y-g.y) < 2 {
+		if s, ok := p.standingOn(a, frame); ok {
+			targetX = min(max(targetX, s.left+12), s.right-12)
+			distance = targetX - a.x
+		}
+	}
+	following := math.Abs(distance) > 8
+	if a.leaping {
+		a.x += a.vx * delta
+		a.facingLeft = a.vx < 0
+	} else if following {
+		a.x += math.Copysign(min(math.Abs(distance), alonMoveSpeed*delta), distance)
+		a.facingLeft = distance < 0
+	} else {
+		a.facingLeft = g.facingLeft
+	}
+	a.x = min(max(a.x, 20), float64(currentLevel.Width)-20)
+	wasAir := !a.onGround
+	fallSpeed := a.vy
+	p.updateVertical(a, currentLevel, frame, delta, events, false)
+	if a.onGround {
+		a.leaping = false
+		if wasAir && fallSpeed > 250 {
+			a.squash = min(0.22, fallSpeed/4500)
+		}
+	}
+	switch {
+	case !a.onGround:
+		a.setAnimation("jump")
+	case following || gaiaMoving:
+		a.setAnimation("follow")
+	default:
+		a.setAnimation("idle")
+	}
+	a.animSeconds += delta
+	a.squash *= math.Exp(-10 * delta)
+}
+
+// leap launches a on an arc that lands at (tx, ty), peaking above both ends.
+func (p *Players) leap(a *actor, tx, ty float64) {
+	apex := min(a.y, ty) - 90
+	up := math.Sqrt(2 * Gravity * (a.y - apex))
+	t := up/Gravity + math.Sqrt(2*(ty-apex)/Gravity)
+	a.vy = -up
+	a.vx = (tx - a.x) / t
+	a.onGround = false
+	a.leaping = true
+	a.stuckSeconds = 0
+	a.squash = -0.12
+}
+
+type surface struct {
+	left, right, top float64
+	index            int
+	bouncy           bool
+}
+
+type ladderZone struct {
+	left, right, top, bottom float64
+}
+
+// surfaces lists everything a character can stand on: solid props (at
+// their visible walking surface) and the tops of ladders.
+func (p *Players) surfaces(frame level.Frame) []surface {
+	var list []surface
+	for index, placement := range frame.Placements {
+		sprite, exists := p.catalog.Sprite(placement.AssetID)
+		if !exists || placement.Parallax > 0 || !sprite.Solid && !sprite.Climbable {
+			continue
+		}
+		width := float64(sprite.Image.Bounds().Dx()) * placement.Scale
+		top := placement.Y + sprite.SurfaceTop*placement.Scale
+		if sprite.Climbable {
+			top = placement.Y + 6*placement.Scale
+		}
+		list = append(list, surface{left: placement.X, right: placement.X + width, top: top, index: index, bouncy: sprite.Bouncy})
+	}
+	return list
+}
+
+func (p *Players) standingOn(a *actor, frame level.Frame) (surface, bool) {
+	for _, s := range p.surfaces(frame) {
+		if math.Abs(s.top-a.y) < 1 && a.x+footHalfWidth > s.left && a.x-footHalfWidth < s.right {
+			return s, true
+		}
+	}
+	return surface{}, false
+}
+
+func (p *Players) ladderAt(a *actor, frame level.Frame) (ladderZone, bool) {
+	for _, placement := range frame.Placements {
+		sprite, exists := p.catalog.Sprite(placement.AssetID)
+		if !exists || placement.Parallax > 0 || !sprite.Climbable {
+			continue
+		}
+		b := sprite.Image.Bounds()
+		z := ladderZone{
+			left:   placement.X + 10*placement.Scale,
+			right:  placement.X + float64(b.Dx()-10)*placement.Scale,
+			top:    placement.Y + 6*placement.Scale,
+			bottom: placement.Y + float64(b.Dy())*placement.Scale,
+		}
+		if a.x > z.left && a.x < z.right && a.y >= z.top-2 && a.y <= z.bottom+30 {
+			return z, true
+		}
+	}
+	return ladderZone{}, false
+}
+
+// SurfaceBelow returns the highest walkable height at or below y under x
+// (the floor when there is nothing else).
+func (p *Players) SurfaceBelow(x, y float64, currentLevel *level.Level, frame level.Frame) float64 {
+	return p.surfaceBelow(x, y, currentLevel, frame)
+}
+
+func (p *Players) surfaceBelow(x, y float64, currentLevel *level.Level, frame level.Frame) float64 {
+	best := float64(currentLevel.Height) - GroundInset
+	for _, s := range p.surfaces(frame) {
+		if x+footHalfWidth > s.left && x-footHalfWidth < s.right && s.top >= y && s.top < best {
+			best = s.top
+		}
+	}
+	return best
+}
+
+func (p *Players) updateVertical(a *actor, currentLevel *level.Level, frame level.Frame, delta float64, events *Events, isGaia bool) {
+	previousY := a.y
+	if a.onGround {
+		// Still standing on something? Re-check so walking off an edge falls.
+		a.y += 1
+	} else {
+		a.vy += Gravity * delta
+		a.y += a.vy * delta
+		a.airSeconds += delta
+	}
+
+	landingY := float64(currentLevel.Height) - GroundInset
+	landed := a.vy >= 0 && previousY <= landingY && a.y >= landingY
+	var landedOn *surface
+	surfaces := p.surfaces(frame)
+	for i := range surfaces {
+		s := &surfaces[i]
+		if a.x+footHalfWidth > s.left && a.x-footHalfWidth < s.right && a.vy >= 0 &&
+			previousY <= s.top && a.y >= s.top && (!landed || s.top < landingY) {
+			landingY = s.top
+			landed = true
+			landedOn = s
+		}
+	}
+	if !landed {
+		if a.onGround {
+			a.y = previousY
+			a.onGround = false
+			a.airSeconds = 0
+			a.vy = 0
+		}
+		return
+	}
+	a.y = landingY
+	if landedOn != nil && landedOn.bouncy && !a.onGround {
+		a.vy = BounceVelocity
+		a.onGround = false
+		a.leaping = false
+		a.squash = -0.18
+		a.airSeconds = coyoteTime
+		if events != nil {
+			events.Bounces = append(events.Bounces, Bounce{Index: landedOn.index, X: a.x, Y: landingY, Gaia: isGaia})
+		}
+		return
+	}
+	a.vy = 0
+	a.onGround = true
+	a.airSeconds = 0
+}
+
+func (p *Players) Draw(screen *ebiten.Image, view camera.Camera, currentLevel *level.Level, frame level.Frame) {
+	for _, a := range []*actor{&p.alon, &p.gaia} {
+		p.drawShadow(screen, a, view, currentLevel, frame)
+	}
 	p.drawActor(screen, p.alon, "alon", view)
 	p.drawActor(screen, p.gaia, "gaia", view)
+}
+
+// GaiaFeet returns the point where Gaia stands.
+func (p *Players) GaiaFeet() (float64, float64) {
+	return p.gaia.x, p.gaia.y
+}
+
+// GaiaAirborne reports whether Gaia is in the air (jumping or falling).
+func (p *Players) GaiaAirborne() bool {
+	return !p.gaia.onGround && !p.gaia.climbing
 }
 
 func (p *Players) GaiaPosition() (float64, float64) {
 	return p.gaia.x, p.gaia.y - 64
 }
 
-func (p *Players) drawActor(screen *ebiten.Image, actor actor, character string, view camera.Camera) {
-	animation, ok := p.catalog.Animation(character, actor.animation)
+// GaiaFacingLeft reports Gaia's facing, for the camera look-ahead.
+func (p *Players) GaiaFacingLeft() bool { return p.gaia.facingLeft }
+
+func (p *Players) drawShadow(screen *ebiten.Image, a *actor, view camera.Camera, currentLevel *level.Level, frame level.Frame) {
+	if a.climbing {
+		return
+	}
+	ground := p.surfaceBelow(a.x, a.y-1, currentLevel, frame)
+	height := max(0, ground-a.y)
+	fade := max(0, 1-height/260)
+	if fade <= 0 {
+		return
+	}
+	w := 70.0 * (0.6 + 0.4*fade)
+	sx, sy := view.WorldToScreen(a.x, ground)
+	o := &ebiten.DrawImageOptions{Filter: ebiten.FilterLinear}
+	b := p.shadow.Bounds()
+	o.GeoM.Scale(w/float64(b.Dx()), w*0.22/float64(b.Dy()))
+	o.GeoM.Translate(sx-w/2, sy-w*0.13)
+	o.ColorScale.ScaleAlpha(float32(0.45 * fade))
+	screen.DrawImage(p.shadow, o)
+}
+
+func (p *Players) drawActor(screen *ebiten.Image, a actor, character string, view camera.Camera) {
+	animation, ok := p.catalog.Animation(character, a.animation)
 	if !ok || len(animation.Frames) == 0 {
 		return
 	}
-	sprite := animation.Frames[animationFrameIndex(actor, animation)]
-	width := float64(sprite.Bounds().Dx()) * spriteScale
-	height := float64(sprite.Bounds().Dy()) * spriteScale
-	screenX, screenY := view.WorldToScreen(actor.x-width/2, actor.y-height)
-	options := &ebiten.DrawImageOptions{}
-	if actor.facingLeft {
-		options.GeoM.Scale(-spriteScale, spriteScale)
-		options.GeoM.Translate(screenX+width, screenY)
-	} else {
-		options.GeoM.Scale(spriteScale, spriteScale)
-		options.GeoM.Translate(screenX, screenY)
+	index := animationFrameIndex(a, animation)
+	sprite := animation.Frames[index]
+	scale := spriteScale
+	if a.animation == "climb" {
+		scale *= climbScale
 	}
+	bottom := float64(sprite.Bounds().Dy())
+	if index < len(animation.Bottoms) && animation.Bottoms[index] > 0 {
+		bottom = animation.Bottoms[index]
+	}
+	sx := scale * (1 + a.squash)
+	sy := scale * (1 - a.squash)
+	width := float64(sprite.Bounds().Dx())
+	screenX, screenY := view.WorldToScreen(a.x, a.y)
+	options := &ebiten.DrawImageOptions{Filter: ebiten.FilterLinear}
+	// Origin at the feet (frame centre, lowest opaque row), then scale & place.
+	options.GeoM.Translate(-width/2, -bottom)
+	if a.facingLeft {
+		options.GeoM.Scale(-sx, sy)
+	} else {
+		options.GeoM.Scale(sx, sy)
+	}
+	options.GeoM.Translate(screenX, screenY+1)
 	screen.DrawImage(sprite, options)
 }
 
-func animationFrameIndex(actor actor, animation assets.Animation) int {
-	frameRate := animation.FrameRate
+// animationFrameIndex picks the frame to show. Loops cycle; the jump is
+// driven by vertical speed (take-off, rise, apex, fall) so the pose always
+// matches the motion instead of crouching or standing in mid-air.
+func animationFrameIndex(a actor, animation assets.Animation) int {
+	n := len(animation.Frames)
+	frameRate := float64(animation.FrameRate)
 	if frameRate <= 0 {
-		frameRate = int(animationFrameRate)
+		frameRate = animationFPS
 	}
-	frame := int(actor.animSeconds * float64(frameRate))
-	if actor.animation == "jump" {
-		frame = min(frame, len(animation.Frames)-1)
-	} else {
-		frame %= len(animation.Frames)
+	if a.animation == "jump" && n >= 16 {
+		t := (a.vy - JumpVelocity) / (-2 * JumpVelocity)
+		t = min(max(t, 0), 1)
+		return 5 + int(math.Round(t*6))
 	}
-	return frame
+	if a.animation == "climb" {
+		frameRate = 18
+	}
+	return int(a.animSeconds*frameRate) % n
+}
+
+func shadowImage() *ebiten.Image {
+	const size = 64
+	img := ebiten.NewImage(size, size)
+	pix := make([]byte, size*size*4)
+	for y := 0; y < size; y++ {
+		for x := 0; x < size; x++ {
+			dx := (float64(x) + 0.5 - size/2) / (size / 2)
+			dy := (float64(y) + 0.5 - size/2) / (size / 2)
+			a := max(0, 1-math.Sqrt(dx*dx+dy*dy))
+			a = a * a * (3 - 2*a)
+			v := byte(a * 255)
+			i := (y*size + x) * 4
+			pix[i], pix[i+1], pix[i+2], pix[i+3] = 0, 0, 0, v
+		}
+	}
+	img.WritePixels(pix)
+	return img
 }

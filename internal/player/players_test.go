@@ -8,39 +8,104 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
-func TestFallsAndLandsOnSolidSprite(t *testing.T) {
+func loadCatalog(t *testing.T) *assets.Catalog {
+	t.Helper()
 	catalog, err := assets.Load()
 	if err != nil {
 		t.Fatal(err)
 	}
+	return catalog
+}
+
+func TestLandsOnTheVisibleSurfaceOfASolidSprite(t *testing.T) {
+	catalog := loadCatalog(t)
 	players := &Players{catalog: catalog}
-	gaia := actor{x: 180, y: 180, velocityY: 100}
+	sprite, _ := catalog.Sprite("circus/ground-long")
+	if sprite.SurfaceTop < 10 {
+		t.Fatalf("ground-long surface offset = %v, want the grass line below the tufts", sprite.SurfaceTop)
+	}
+	gaia := actor{x: 180, y: 180, vy: 100}
 	currentLevel := &level.Level{Height: 720}
 	frame := level.Frame{Placements: []level.Placement{
-		{AssetID: "circus/grass-platform", X: 100, Y: 200, Scale: 1},
+		{AssetID: "circus/ground-long", X: 100, Y: 200, Scale: 1},
 	}}
 
-	players.updateVertical(&gaia, currentLevel, frame, 0.1)
-	if !gaia.onGround || gaia.y != 200 || gaia.velocityY != 0 {
-		t.Fatalf("actor after landing: y=%v velocityY=%v onGround=%v", gaia.y, gaia.velocityY, gaia.onGround)
+	for i := 0; i < 30 && !gaia.onGround; i++ {
+		players.updateVertical(&gaia, currentLevel, frame, 1.0/60, nil, true)
+	}
+	want := 200 + sprite.SurfaceTop
+	if !gaia.onGround || gaia.y != want || gaia.vy != 0 {
+		t.Fatalf("actor after landing: y=%v (want %v) vy=%v onGround=%v", gaia.y, want, gaia.vy, gaia.onGround)
 	}
 }
 
 func TestWalkingOffPlatformStartsFalling(t *testing.T) {
-	catalog, err := assets.Load()
-	if err != nil {
-		t.Fatal(err)
-	}
-	players := &Players{catalog: catalog}
-	gaia := actor{x: 400, y: 200, onGround: true}
+	players := &Players{catalog: loadCatalog(t)}
+	gaia := actor{x: 400, y: 207, onGround: true}
 	currentLevel := &level.Level{Height: 720}
 	frame := level.Frame{Placements: []level.Placement{
 		{AssetID: "circus/grass-platform", X: 100, Y: 200, Scale: 1},
 	}}
 
-	players.updateVertical(&gaia, currentLevel, frame, 1.0/60)
+	players.updateVertical(&gaia, currentLevel, frame, 1.0/60, nil, true)
 	if gaia.onGround {
 		t.Fatal("actor should begin falling after walking off the platform")
+	}
+}
+
+func TestTrampolineLaunchesHigherThanAJump(t *testing.T) {
+	players := &Players{catalog: loadCatalog(t)}
+	gaia := actor{x: 170, y: 100, vy: 300}
+	currentLevel := &level.Level{Height: 720}
+	frame := level.Frame{Placements: []level.Placement{
+		{AssetID: "circus/trampoline", X: 100, Y: 200, Scale: 1},
+	}}
+	var events Events
+	for i := 0; i < 30 && len(events.Bounces) == 0; i++ {
+		players.updateVertical(&gaia, currentLevel, frame, 1.0/60, &events, true)
+	}
+	if len(events.Bounces) != 1 || gaia.vy != BounceVelocity || gaia.onGround {
+		t.Fatalf("after landing on trampoline: bounces=%d vy=%v onGround=%v", len(events.Bounces), gaia.vy, gaia.onGround)
+	}
+	if BounceApex() < 2*JumpApex() {
+		t.Fatalf("bounce apex %v should be at least twice the jump apex %v", BounceApex(), JumpApex())
+	}
+}
+
+func TestClimbsALadderToItsTop(t *testing.T) {
+	catalog := loadCatalog(t)
+	p, err := New(catalog)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ladder, _ := catalog.Sprite("circus/rope-ladder")
+	height := float64(ladder.Image.Bounds().Dy()) * 2
+	floor := level.DefaultHeight - GroundInset
+	currentLevel := &level.Level{Width: 2000, Height: level.DefaultHeight}
+	frame := level.Frame{Placements: []level.Placement{
+		{AssetID: "circus/rope-ladder", X: 180, Y: floor - height, Scale: 2},
+	}}
+	p.gaia.x = 180 + float64(ladder.Image.Bounds().Dx())
+	for i := 0; i < 240; i++ {
+		p.Update(1.0/60, Input{Up: true}, currentLevel, frame)
+	}
+	top := floor - height + 12
+	if !p.gaia.onGround || p.gaia.y != top {
+		t.Fatalf("after climbing: y=%v (want ladder top %v) onGround=%v climbing=%v", p.gaia.y, top, p.gaia.onGround, p.gaia.climbing)
+	}
+}
+
+func TestParallaxSolidSpritesAreNotPlatforms(t *testing.T) {
+	players := &Players{catalog: loadCatalog(t)}
+	gaia := actor{x: 180, y: 180, vy: 100}
+	currentLevel := &level.Level{Height: 720}
+	frame := level.Frame{Placements: []level.Placement{
+		{AssetID: "circus/grass-platform", X: 100, Y: 200, Scale: 1, Parallax: 0.3},
+	}}
+
+	players.updateVertical(&gaia, currentLevel, frame, 0.1, nil, true)
+	if gaia.onGround {
+		t.Fatalf("background layer must not catch Gaia: y=%v", gaia.y)
 	}
 }
 
@@ -59,26 +124,52 @@ func TestAnimationClockResetsWhenActionChanges(t *testing.T) {
 	}
 }
 
-func TestAnimationFrameSequenceLoopsLocomotionAndHoldsJumpEnd(t *testing.T) {
+func TestRunLoopsAndJumpPoseFollowsVerticalSpeed(t *testing.T) {
 	run := assets.Animation{Frames: make([]*ebiten.Image, 25), FrameRate: 30}
 	jump := assets.Animation{Frames: make([]*ebiten.Image, 25), FrameRate: 30}
 
 	if got := animationFrameIndex(actor{animation: "run", animSeconds: 26.0 / 30}, run); got != 1 {
 		t.Errorf("run frame after one full cycle = %d, want 1", got)
 	}
-	if got := animationFrameIndex(actor{animation: "jump", animSeconds: 26.0 / 30}, jump); got != 24 {
-		t.Errorf("jump frame after its sequence = %d, want final frame 24", got)
+	// Never the crouch (0-3) or the standing frames at the end while airborne.
+	if got := animationFrameIndex(actor{animation: "jump", vy: JumpVelocity}, jump); got != 5 {
+		t.Errorf("jump frame at take-off = %d, want 5", got)
+	}
+	if got := animationFrameIndex(actor{animation: "jump", vy: -JumpVelocity}, jump); got != 11 {
+		t.Errorf("jump frame while falling = %d, want 11", got)
 	}
 }
 
-func TestFollowerAnimationTracksLeaderInputWithoutDeadZoneFlicker(t *testing.T) {
-	if got := followerAnimation(0, true); got != "follow" {
-		t.Errorf("follower animation while leader moves nearby = %q, want follow", got)
+func TestFeetAreMeasuredForEveryFrame(t *testing.T) {
+	catalog := loadCatalog(t)
+	for _, name := range [][2]string{{"gaia", "idle"}, {"gaia", "run"}, {"alon", "follow"}, {"alon", "idle"}} {
+		animation, _ := catalog.Animation(name[0], name[1])
+		if len(animation.Bottoms) != len(animation.Frames) {
+			t.Fatalf("%v: %d feet baselines for %d frames", name, len(animation.Bottoms), len(animation.Frames))
+		}
+		for i, bottom := range animation.Bottoms {
+			if bottom < 150 || bottom > 256 {
+				t.Errorf("%v frame %d: feet at row %v, expected near the bottom of the cell", name, i, bottom)
+			}
+		}
 	}
-	if got := followerAnimation(9, false); got != "follow" {
-		t.Errorf("follower animation while catching up = %q, want follow", got)
+}
+
+func TestAlonLeapsUpToGaiaOnAPlatform(t *testing.T) {
+	catalog := loadCatalog(t)
+	p, err := New(catalog)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if got := followerAnimation(0, false); got != "idle" {
-		t.Errorf("follower animation when settled = %q, want idle", got)
+	currentLevel := &level.Level{Width: 3000, Height: level.DefaultHeight}
+	frame := level.Frame{Placements: []level.Placement{
+		{AssetID: "circus/stripe-platform", X: 300, Y: 470, Scale: 1.5},
+	}}
+	p.gaia = actor{x: 400, y: 470, onGround: true, animation: "idle"}
+	for i := 0; i < 240; i++ {
+		p.Update(1.0/60, Input{}, currentLevel, frame)
+	}
+	if !p.alon.onGround || p.alon.y != 470 {
+		t.Fatalf("Alon should have joined Gaia on the platform: y=%v onGround=%v", p.alon.y, p.alon.onGround)
 	}
 }

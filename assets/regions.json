@@ -1,3 +1,2051 @@
 {
-  "sprites": []
+  "sprites": [
+    {
+      "id": "circus/grass-platform",
+      "name": "Grass block",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 32,
+      "y": 12,
+      "width": 134,
+      "height": 121,
+      "solid": true
+    },
+    {
+      "id": "circus/dirt-block",
+      "name": "Dirt block",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 182,
+      "y": 26,
+      "width": 116,
+      "height": 107,
+      "solid": true
+    },
+    {
+      "id": "circus/stone-block",
+      "name": "Stone block",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 441,
+      "y": 26,
+      "width": 117,
+      "height": 107,
+      "solid": true
+    },
+    {
+      "id": "circus/stage-star-block",
+      "name": "Stage star block",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 576,
+      "y": 25,
+      "width": 129,
+      "height": 108,
+      "solid": true
+    },
+    {
+      "id": "circus/stage-drum",
+      "name": "Stage drum",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 722,
+      "y": 25,
+      "width": 142,
+      "height": 108,
+      "solid": true
+    },
+    {
+      "id": "circus/cake-block-pink",
+      "name": "Pink cake block",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 872,
+      "y": 25,
+      "width": 134,
+      "height": 108,
+      "solid": true
+    },
+    {
+      "id": "circus/cake-block-chocolate",
+      "name": "Chocolate cake block",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 1015,
+      "y": 26,
+      "width": 126,
+      "height": 107,
+      "solid": true
+    },
+    {
+      "id": "circus/mossy-stone-block",
+      "name": "Mossy stone block",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 1288,
+      "y": 14,
+      "width": 134,
+      "height": 119,
+      "solid": true
+    },
+    {
+      "id": "circus/grass-ledge",
+      "name": "Grass ledge",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 472,
+      "y": 157,
+      "width": 138,
+      "height": 99,
+      "solid": true
+    },
+    {
+      "id": "circus/stripe-platform",
+      "name": "Striped stage platform",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 636,
+      "y": 160,
+      "width": 148,
+      "height": 96,
+      "solid": true
+    },
+    {
+      "id": "circus/purple-drape-platform",
+      "name": "Purple drape platform",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 801,
+      "y": 161,
+      "width": 138,
+      "height": 95,
+      "solid": true
+    },
+    {
+      "id": "circus/stripe-pillar",
+      "name": "Striped pillar",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 967,
+      "y": 151,
+      "width": 99,
+      "height": 110
+    },
+    {
+      "id": "circus/star-pillar",
+      "name": "Star pillar",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 1092,
+      "y": 152,
+      "width": 62,
+      "height": 109
+    },
+    {
+      "id": "circus/light-ramp",
+      "name": "Light ramp",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 1289,
+      "y": 151,
+      "width": 121,
+      "height": 108
+    },
+    {
+      "id": "circus/grass-slope-up",
+      "name": "Grass slope up",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 40,
+      "y": 263,
+      "width": 156,
+      "height": 100
+    },
+    {
+      "id": "circus/grass-slope-down",
+      "name": "Grass slope down",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 215,
+      "y": 267,
+      "width": 161,
+      "height": 95
+    },
+    {
+      "id": "circus/mossy-planter",
+      "name": "Mossy planter",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 716,
+      "y": 278,
+      "width": 126,
+      "height": 70,
+      "solid": true
+    },
+    {
+      "id": "circus/choc-pad",
+      "name": "Chocolate pad",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 860,
+      "y": 284,
+      "width": 119,
+      "height": 64,
+      "solid": true
+    },
+    {
+      "id": "circus/pink-pad",
+      "name": "Pink pad",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 1005,
+      "y": 284,
+      "width": 121,
+      "height": 64,
+      "solid": true
+    },
+    {
+      "id": "circus/bunting-bar",
+      "name": "Star bunting bar",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 1148,
+      "y": 291,
+      "width": 120,
+      "height": 56,
+      "solid": true
+    },
+    {
+      "id": "circus/bunting-bar-short",
+      "name": "Short bunting bar",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 1285,
+      "y": 294,
+      "width": 126,
+      "height": 50,
+      "solid": true
+    },
+    {
+      "id": "circus/climb-wall-cream",
+      "name": "Climbing wall cream",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 52,
+      "y": 378,
+      "width": 109,
+      "height": 131,
+      "climbable": true
+    },
+    {
+      "id": "circus/climb-wall-wood",
+      "name": "Climbing wall wood",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 191,
+      "y": 378,
+      "width": 104,
+      "height": 131,
+      "climbable": true
+    },
+    {
+      "id": "circus/climb-wall-hearts",
+      "name": "Climbing wall hearts",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 317,
+      "y": 378,
+      "width": 91,
+      "height": 132,
+      "climbable": true
+    },
+    {
+      "id": "circus/climb-wall-rope",
+      "name": "Rope climbing wall",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 434,
+      "y": 378,
+      "width": 112,
+      "height": 134,
+      "climbable": true
+    },
+    {
+      "id": "circus/rope-ladder",
+      "name": "Rope ladder",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 566,
+      "y": 376,
+      "width": 90,
+      "height": 134,
+      "climbable": true
+    },
+    {
+      "id": "circus/star-ladder",
+      "name": "Star ladder",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 689,
+      "y": 374,
+      "width": 88,
+      "height": 139,
+      "climbable": true
+    },
+    {
+      "id": "circus/crate",
+      "name": "Wooden crate",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 799,
+      "y": 376,
+      "width": 94,
+      "height": 126,
+      "solid": true
+    },
+    {
+      "id": "circus/bench",
+      "name": "Wooden bench",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 917,
+      "y": 418,
+      "width": 155,
+      "height": 67,
+      "solid": true
+    },
+    {
+      "id": "circus/drape-bench",
+      "name": "Drape bench",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 1091,
+      "y": 407,
+      "width": 150,
+      "height": 79,
+      "solid": true
+    },
+    {
+      "id": "circus/cloud-platform",
+      "name": "Cloud platform",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 1254,
+      "y": 413,
+      "width": 171,
+      "height": 74,
+      "solid": true
+    },
+    {
+      "id": "circus/tent-big",
+      "name": "Big circus tent",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 18,
+      "y": 510,
+      "width": 314,
+      "height": 262
+    },
+    {
+      "id": "circus/tent-red",
+      "name": "Red tent",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 323,
+      "y": 524,
+      "width": 107,
+      "height": 145
+    },
+    {
+      "id": "circus/tent-purple",
+      "name": "Purple tent",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 437,
+      "y": 522,
+      "width": 150,
+      "height": 147
+    },
+    {
+      "id": "circus/awning-red",
+      "name": "Red awning",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 594,
+      "y": 531,
+      "width": 141,
+      "height": 61
+    },
+    {
+      "id": "circus/awning-purple",
+      "name": "Purple awning",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 746,
+      "y": 531,
+      "width": 143,
+      "height": 66
+    },
+    {
+      "id": "circus/spring-drum",
+      "name": "Spring drum",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 900,
+      "y": 541,
+      "width": 124,
+      "height": 113,
+      "bouncy": true
+    },
+    {
+      "id": "circus/trampoline",
+      "name": "Trampoline",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 1040,
+      "y": 548,
+      "width": 135,
+      "height": 84,
+      "bouncy": true
+    },
+    {
+      "id": "circus/light-hoop",
+      "name": "Light hoop",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 1191,
+      "y": 527,
+      "width": 102,
+      "height": 133,
+      "hoop": true
+    },
+    {
+      "id": "circus/spotlight",
+      "name": "Spotlight",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 1322,
+      "y": 548,
+      "width": 96,
+      "height": 99
+    },
+    {
+      "id": "circus/balloons",
+      "name": "Balloons",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 358,
+      "y": 688,
+      "width": 107,
+      "height": 135,
+      "sway": true
+    },
+    {
+      "id": "circus/balloon-heart-star",
+      "name": "Heart and star balloons",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 480,
+      "y": 699,
+      "width": 102,
+      "height": 107,
+      "sway": true
+    },
+    {
+      "id": "circus/pennants-b",
+      "name": "Pennants B",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 588,
+      "y": 751,
+      "width": 153,
+      "height": 52
+    },
+    {
+      "id": "circus/pennants-a",
+      "name": "Pennants A",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 595,
+      "y": 691,
+      "width": 149,
+      "height": 60
+    },
+    {
+      "id": "circus/barrel",
+      "name": "Barrel",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 752,
+      "y": 699,
+      "width": 96,
+      "height": 106,
+      "solid": true
+    },
+    {
+      "id": "circus/crate-small",
+      "name": "Small crate",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 867,
+      "y": 703,
+      "width": 104,
+      "height": 104,
+      "solid": true
+    },
+    {
+      "id": "circus/gift",
+      "name": "Gift",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 990,
+      "y": 693,
+      "width": 112,
+      "height": 114
+    },
+    {
+      "id": "circus/popcorn",
+      "name": "Popcorn",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 1117,
+      "y": 690,
+      "width": 91,
+      "height": 113
+    },
+    {
+      "id": "circus/cotton-candy",
+      "name": "Cotton candy",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 1223,
+      "y": 684,
+      "width": 76,
+      "height": 127
+    },
+    {
+      "id": "circus/pinwheel",
+      "name": "Pinwheel",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 1320,
+      "y": 691,
+      "width": 86,
+      "height": 116,
+      "sway": true
+    },
+    {
+      "id": "circus/bush-flowers",
+      "name": "Flower bush",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 20,
+      "y": 806,
+      "width": 134,
+      "height": 99
+    },
+    {
+      "id": "circus/bush",
+      "name": "Bush",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 169,
+      "y": 821,
+      "width": 133,
+      "height": 84
+    },
+    {
+      "id": "circus/rocks",
+      "name": "Rocks",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 314,
+      "y": 825,
+      "width": 136,
+      "height": 75
+    },
+    {
+      "id": "circus/mushrooms",
+      "name": "Mushrooms",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 464,
+      "y": 825,
+      "width": 114,
+      "height": 76
+    },
+    {
+      "id": "circus/crystal",
+      "name": "Crystal",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 597,
+      "y": 816,
+      "width": 119,
+      "height": 85
+    },
+    {
+      "id": "circus/bunny",
+      "name": "Bunny",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 735,
+      "y": 816,
+      "width": 84,
+      "height": 92,
+      "critter": true
+    },
+    {
+      "id": "circus/shooting-star",
+      "name": "Shooting star",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 968,
+      "y": 836,
+      "width": 126,
+      "height": 66
+    },
+    {
+      "id": "circus/star",
+      "name": "Star",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 1121,
+      "y": 824,
+      "width": 108,
+      "height": 87,
+      "collectible": true
+    },
+    {
+      "id": "circus/hearts",
+      "name": "Hearts",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 1256,
+      "y": 844,
+      "width": 161,
+      "height": 48
+    },
+    {
+      "id": "circus/donut-pink",
+      "name": "Pink donut",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 34,
+      "y": 948,
+      "width": 110,
+      "height": 100,
+      "collectible": true
+    },
+    {
+      "id": "circus/donut-chocolate",
+      "name": "Chocolate donut",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 152,
+      "y": 950,
+      "width": 107,
+      "height": 98,
+      "collectible": true
+    },
+    {
+      "id": "circus/cupcake",
+      "name": "Cupcake",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 278,
+      "y": 917,
+      "width": 108,
+      "height": 138
+    },
+    {
+      "id": "circus/birthday-cake",
+      "name": "Birthday cake",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 392,
+      "y": 913,
+      "width": 158,
+      "height": 142
+    },
+    {
+      "id": "circus/banner-ornate",
+      "name": "Ornate banner",
+      "atlas": "circus/circus_carnival_platformer_sprite_sheet.png",
+      "x": 966,
+      "y": 910,
+      "width": 429,
+      "height": 148
+    },
+    {
+      "id": "circus/sky-clouds",
+      "name": "Sky clouds",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 15,
+      "y": 11,
+      "width": 1417,
+      "height": 112,
+      "background": true
+    },
+    {
+      "id": "circus/tree-line",
+      "name": "Tree line",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 10,
+      "y": 135,
+      "width": 1428,
+      "height": 78,
+      "background": true
+    },
+    {
+      "id": "circus/carnival-skyline",
+      "name": "Carnival skyline",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 18,
+      "y": 226,
+      "width": 1052,
+      "height": 128,
+      "background": true
+    },
+    {
+      "id": "circus/ferris-wheel-backdrop",
+      "name": "Ferris wheel backdrop",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 1085,
+      "y": 220,
+      "width": 352,
+      "height": 134,
+      "background": true
+    },
+    {
+      "id": "circus/bunting-flags",
+      "name": "Bunting flags",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 16,
+      "y": 386,
+      "width": 244,
+      "height": 72
+    },
+    {
+      "id": "circus/string-lights",
+      "name": "String lights",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 280,
+      "y": 380,
+      "width": 230,
+      "height": 69
+    },
+    {
+      "id": "circus/star-lights",
+      "name": "Star lights",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 522,
+      "y": 383,
+      "width": 249,
+      "height": 82
+    },
+    {
+      "id": "circus/drape-swag",
+      "name": "Drape swag",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 787,
+      "y": 383,
+      "width": 256,
+      "height": 85
+    },
+    {
+      "id": "circus/balloons-big",
+      "name": "Big balloons",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 1058,
+      "y": 367,
+      "width": 111,
+      "height": 154,
+      "sway": true
+    },
+    {
+      "id": "circus/balloons-confetti",
+      "name": "Confetti balloons",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 1315,
+      "y": 373,
+      "width": 118,
+      "height": 137,
+      "sway": true
+    },
+    {
+      "id": "circus/tent-grand",
+      "name": "Grand circus tent",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 17,
+      "y": 455,
+      "width": 451,
+      "height": 247,
+      "finish": true
+    },
+    {
+      "id": "circus/balloon-arch",
+      "name": "Balloon arch",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 477,
+      "y": 509,
+      "width": 297,
+      "height": 190
+    },
+    {
+      "id": "circus/stone-bridge",
+      "name": "Stone bridge",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 792,
+      "y": 560,
+      "width": 380,
+      "height": 140
+    },
+    {
+      "id": "circus/finish-arch",
+      "name": "Striped arch",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 1193,
+      "y": 510,
+      "width": 232,
+      "height": 190
+    },
+    {
+      "id": "circus/flag-red",
+      "name": "Red flag",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 17,
+      "y": 726,
+      "width": 105,
+      "height": 94,
+      "sway": true
+    },
+    {
+      "id": "circus/flag-yellow",
+      "name": "Yellow flag",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 138,
+      "y": 726,
+      "width": 99,
+      "height": 95,
+      "sway": true
+    },
+    {
+      "id": "circus/flag-purple",
+      "name": "Purple flag",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 252,
+      "y": 726,
+      "width": 100,
+      "height": 94,
+      "sway": true
+    },
+    {
+      "id": "circus/hanging-red",
+      "name": "Red hanging banner",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 370,
+      "y": 725,
+      "width": 78,
+      "height": 89,
+      "sway": true
+    },
+    {
+      "id": "circus/hanging-purple",
+      "name": "Purple hanging banner",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 460,
+      "y": 725,
+      "width": 77,
+      "height": 92,
+      "sway": true
+    },
+    {
+      "id": "circus/hanging-cream",
+      "name": "Cream hanging banner",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 550,
+      "y": 724,
+      "width": 83,
+      "height": 92,
+      "sway": true
+    },
+    {
+      "id": "circus/drape-red",
+      "name": "Red drape",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 900,
+      "y": 730,
+      "width": 147,
+      "height": 77
+    },
+    {
+      "id": "circus/drape-purple",
+      "name": "Purple drape",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 1066,
+      "y": 730,
+      "width": 150,
+      "height": 76
+    },
+    {
+      "id": "circus/awning-wide",
+      "name": "Wide awning",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 1231,
+      "y": 729,
+      "width": 205,
+      "height": 77
+    },
+    {
+      "id": "circus/ground-long",
+      "name": "Long grass ground",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 12,
+      "y": 823,
+      "width": 412,
+      "height": 114,
+      "solid": true
+    },
+    {
+      "id": "circus/ground-mid",
+      "name": "Grass ground mid",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 443,
+      "y": 850,
+      "width": 127,
+      "height": 86,
+      "solid": true
+    },
+    {
+      "id": "circus/ground-short",
+      "name": "Grass ground short",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 585,
+      "y": 849,
+      "width": 79,
+      "height": 88,
+      "solid": true
+    },
+    {
+      "id": "circus/ground-slope-up",
+      "name": "Grass slope up (long)",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 677,
+      "y": 859,
+      "width": 136,
+      "height": 78
+    },
+    {
+      "id": "circus/ground-slope-down",
+      "name": "Grass slope down (long)",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 827,
+      "y": 849,
+      "width": 145,
+      "height": 88
+    },
+    {
+      "id": "circus/light-platform-red",
+      "name": "Red light platform",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 986,
+      "y": 855,
+      "width": 161,
+      "height": 72,
+      "solid": true
+    },
+    {
+      "id": "circus/light-platform-purple",
+      "name": "Purple light platform",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 1164,
+      "y": 855,
+      "width": 138,
+      "height": 68,
+      "solid": true
+    },
+    {
+      "id": "circus/light-platform-small",
+      "name": "Small light platform",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 1319,
+      "y": 858,
+      "width": 115,
+      "height": 54,
+      "solid": true
+    },
+    {
+      "id": "circus/flowers-pink",
+      "name": "Pink flowers",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 11,
+      "y": 959,
+      "width": 224,
+      "height": 101
+    },
+    {
+      "id": "circus/flowers-white",
+      "name": "White flower bush",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 249,
+      "y": 972,
+      "width": 190,
+      "height": 86
+    },
+    {
+      "id": "circus/flowers-tall",
+      "name": "Tall flowers",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 454,
+      "y": 968,
+      "width": 116,
+      "height": 91
+    },
+    {
+      "id": "circus/flowers-small",
+      "name": "Small flowers",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 585,
+      "y": 995,
+      "width": 97,
+      "height": 63
+    },
+    {
+      "id": "circus/flowers-purple",
+      "name": "Purple flowers",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 696,
+      "y": 981,
+      "width": 124,
+      "height": 75
+    },
+    {
+      "id": "circus/flowers-yellow",
+      "name": "Yellow flowers",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 834,
+      "y": 991,
+      "width": 87,
+      "height": 62
+    },
+    {
+      "id": "circus/tuft",
+      "name": "Grass tuft",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 935,
+      "y": 1013,
+      "width": 62,
+      "height": 38
+    },
+    {
+      "id": "circus/rock-big",
+      "name": "Big rock",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 1009,
+      "y": 974,
+      "width": 162,
+      "height": 79
+    },
+    {
+      "id": "circus/rock-mid",
+      "name": "Mid rock",
+      "atlas": "circus/storybook_circus_carnival_asset_sheet.png",
+      "x": 1188,
+      "y": 995,
+      "width": 111,
+      "height": 56
+    },
+    {
+      "id": "doughnut/candy-sky",
+      "name": "Candy sky",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 10,
+      "y": 8,
+      "width": 1148,
+      "height": 90,
+      "background": true
+    },
+    {
+      "id": "doughnut/candy-kingdom-panorama",
+      "name": "Candy kingdom panorama",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 10,
+      "y": 98,
+      "width": 720,
+      "height": 122,
+      "background": true
+    },
+    {
+      "id": "doughnut/candy-bridge-panorama",
+      "name": "Candy bridge panorama",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 745,
+      "y": 106,
+      "width": 694,
+      "height": 114,
+      "background": true
+    },
+    {
+      "id": "doughnut/cloud-pink",
+      "name": "Pink cloud",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1171,
+      "y": 18,
+      "width": 129,
+      "height": 78,
+      "solid": true
+    },
+    {
+      "id": "doughnut/cloud-blue",
+      "name": "Blue cloud",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1316,
+      "y": 32,
+      "width": 116,
+      "height": 64,
+      "solid": true
+    },
+    {
+      "id": "doughnut/frosting-hills",
+      "name": "Frosting hills",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 10,
+      "y": 236,
+      "width": 633,
+      "height": 77,
+      "background": true
+    },
+    {
+      "id": "doughnut/bush-flowers-big",
+      "name": "Big flower bush",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 664,
+      "y": 232,
+      "width": 211,
+      "height": 82
+    },
+    {
+      "id": "doughnut/bush-flowers",
+      "name": "Flower bush",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 889,
+      "y": 252,
+      "width": 151,
+      "height": 60
+    },
+    {
+      "id": "doughnut/tuft",
+      "name": "Grass tuft",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1057,
+      "y": 269,
+      "width": 78,
+      "height": 36
+    },
+    {
+      "id": "doughnut/rock-pink",
+      "name": "Pink rock",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1229,
+      "y": 266,
+      "width": 72,
+      "height": 34
+    },
+    {
+      "id": "doughnut/bunting",
+      "name": "Candy bunting",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 27,
+      "y": 325,
+      "width": 335,
+      "height": 76
+    },
+    {
+      "id": "doughnut/string-lights",
+      "name": "Candy string lights",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 396,
+      "y": 331,
+      "width": 330,
+      "height": 68
+    },
+    {
+      "id": "doughnut/sprinkle-garland-a",
+      "name": "Sprinkle garland A",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 771,
+      "y": 330,
+      "width": 188,
+      "height": 61
+    },
+    {
+      "id": "doughnut/sprinkle-garland-b",
+      "name": "Sprinkle garland B",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 973,
+      "y": 329,
+      "width": 170,
+      "height": 62
+    },
+    {
+      "id": "doughnut/pole-a",
+      "name": "Candy pole A",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1193,
+      "y": 311,
+      "width": 30,
+      "height": 116
+    },
+    {
+      "id": "doughnut/pole-b",
+      "name": "Candy pole star",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1253,
+      "y": 311,
+      "width": 40,
+      "height": 116
+    },
+    {
+      "id": "doughnut/pole-c",
+      "name": "Candy pole twist",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1319,
+      "y": 311,
+      "width": 34,
+      "height": 116
+    },
+    {
+      "id": "doughnut/pole-d",
+      "name": "Candy pole D",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1384,
+      "y": 310,
+      "width": 30,
+      "height": 116
+    },
+    {
+      "id": "doughnut/waffle-block",
+      "name": "Waffle block",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 386,
+      "y": 426,
+      "width": 99,
+      "height": 83,
+      "solid": true
+    },
+    {
+      "id": "doughnut/layer-cake-block",
+      "name": "Layer cake block",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 500,
+      "y": 427,
+      "width": 109,
+      "height": 82,
+      "solid": true
+    },
+    {
+      "id": "doughnut/cookie-block",
+      "name": "Cookie block",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 624,
+      "y": 425,
+      "width": 95,
+      "height": 84,
+      "solid": true
+    },
+    {
+      "id": "doughnut/frosting-block-pink",
+      "name": "Pink frosting block",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 737,
+      "y": 434,
+      "width": 127,
+      "height": 69,
+      "solid": true
+    },
+    {
+      "id": "doughnut/chocolate-block",
+      "name": "Chocolate frosting block",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 878,
+      "y": 434,
+      "width": 126,
+      "height": 70,
+      "solid": true
+    },
+    {
+      "id": "doughnut/frosting-block-white",
+      "name": "White frosting block",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1017,
+      "y": 435,
+      "width": 122,
+      "height": 69,
+      "solid": true
+    },
+    {
+      "id": "doughnut/drip-trim",
+      "name": "Drip trim",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1158,
+      "y": 438,
+      "width": 127,
+      "height": 51
+    },
+    {
+      "id": "doughnut/waffle-trim",
+      "name": "Waffle trim",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1302,
+      "y": 438,
+      "width": 135,
+      "height": 61
+    },
+    {
+      "id": "doughnut/platform-pink-long",
+      "name": "Long pink star platform",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 16,
+      "y": 529,
+      "width": 255,
+      "height": 57,
+      "solid": true
+    },
+    {
+      "id": "doughnut/platform-choc-long",
+      "name": "Long chocolate platform",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 290,
+      "y": 529,
+      "width": 204,
+      "height": 56,
+      "solid": true
+    },
+    {
+      "id": "doughnut/platform-white-long",
+      "name": "Long white platform",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 509,
+      "y": 529,
+      "width": 167,
+      "height": 56,
+      "solid": true
+    },
+    {
+      "id": "doughnut/corner-left",
+      "name": "Frosting corner left",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 694,
+      "y": 529,
+      "width": 100,
+      "height": 72
+    },
+    {
+      "id": "doughnut/corner-right",
+      "name": "Frosting corner right",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 816,
+      "y": 529,
+      "width": 90,
+      "height": 72
+    },
+    {
+      "id": "doughnut/frosting-slope-long",
+      "name": "Long frosting slope",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 919,
+      "y": 516,
+      "width": 225,
+      "height": 84
+    },
+    {
+      "id": "doughnut/scallop-trim",
+      "name": "Scallop trim",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1162,
+      "y": 539,
+      "width": 277,
+      "height": 50
+    },
+    {
+      "id": "doughnut/arch-chocolate",
+      "name": "Chocolate donut arch",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 11,
+      "y": 601,
+      "width": 172,
+      "height": 123
+    },
+    {
+      "id": "doughnut/arch-pink",
+      "name": "Pink donut arch",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 197,
+      "y": 603,
+      "width": 182,
+      "height": 122
+    },
+    {
+      "id": "doughnut/arch-white",
+      "name": "White donut arch",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 392,
+      "y": 596,
+      "width": 170,
+      "height": 129
+    },
+    {
+      "id": "doughnut/donut-sign",
+      "name": "Donut sign",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 584,
+      "y": 600,
+      "width": 106,
+      "height": 127,
+      "hoop": true
+    },
+    {
+      "id": "doughnut/spring-pad",
+      "name": "Spring pad",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 716,
+      "y": 649,
+      "width": 108,
+      "height": 75,
+      "bouncy": true
+    },
+    {
+      "id": "doughnut/spring-pad-wide",
+      "name": "Wide spring pad",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 846,
+      "y": 652,
+      "width": 109,
+      "height": 70,
+      "bouncy": true
+    },
+    {
+      "id": "doughnut/spring-pad-small",
+      "name": "Small spring pad",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 975,
+      "y": 656,
+      "width": 85,
+      "height": 66,
+      "bouncy": true
+    },
+    {
+      "id": "doughnut/donut-big-pink",
+      "name": "Big pink donut",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1083,
+      "y": 627,
+      "width": 108,
+      "height": 94
+    },
+    {
+      "id": "doughnut/donut-big-chocolate",
+      "name": "Big chocolate donut",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1203,
+      "y": 627,
+      "width": 107,
+      "height": 94
+    },
+    {
+      "id": "doughnut/donut-big-blue",
+      "name": "Big blue donut",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1323,
+      "y": 626,
+      "width": 108,
+      "height": 95
+    },
+    {
+      "id": "doughnut/cupcake-cherry",
+      "name": "Cherry cupcake",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 12,
+      "y": 737,
+      "width": 82,
+      "height": 103
+    },
+    {
+      "id": "doughnut/cupcake-strawberry",
+      "name": "Strawberry cupcake",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 110,
+      "y": 744,
+      "width": 84,
+      "height": 90
+    },
+    {
+      "id": "doughnut/cupcake-purple",
+      "name": "Purple cupcake",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 209,
+      "y": 751,
+      "width": 82,
+      "height": 89
+    },
+    {
+      "id": "doughnut/birthday-cake",
+      "name": "Birthday cake",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 302,
+      "y": 737,
+      "width": 120,
+      "height": 105,
+      "finish": true
+    },
+    {
+      "id": "doughnut/donut-stack",
+      "name": "Donut stack",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 434,
+      "y": 741,
+      "width": 79,
+      "height": 100
+    },
+    {
+      "id": "doughnut/donut-flat",
+      "name": "Flat donut",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 531,
+      "y": 774,
+      "width": 107,
+      "height": 70,
+      "collectible": true
+    },
+    {
+      "id": "doughnut/gift-yellow",
+      "name": "Yellow gift",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 662,
+      "y": 747,
+      "width": 105,
+      "height": 96
+    },
+    {
+      "id": "doughnut/gift-purple",
+      "name": "Purple gift",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 790,
+      "y": 754,
+      "width": 81,
+      "height": 84
+    },
+    {
+      "id": "doughnut/gift-pink",
+      "name": "Pink gift",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 885,
+      "y": 767,
+      "width": 67,
+      "height": 71
+    },
+    {
+      "id": "doughnut/gift-small",
+      "name": "Small gift",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 966,
+      "y": 775,
+      "width": 47,
+      "height": 61
+    },
+    {
+      "id": "doughnut/balloons",
+      "name": "Balloons",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1014,
+      "y": 729,
+      "width": 92,
+      "height": 114,
+      "sway": true
+    },
+    {
+      "id": "doughnut/cookies",
+      "name": "Cookies",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1118,
+      "y": 766,
+      "width": 126,
+      "height": 65,
+      "collectible": true
+    },
+    {
+      "id": "doughnut/donut-house",
+      "name": "Donut house",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 9,
+      "y": 841,
+      "width": 246,
+      "height": 177
+    },
+    {
+      "id": "doughnut/donut-stall",
+      "name": "Donut stall",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 273,
+      "y": 861,
+      "width": 216,
+      "height": 156
+    },
+    {
+      "id": "doughnut/circus-tents-wide",
+      "name": "Circus tents wide",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 500,
+      "y": 855,
+      "width": 315,
+      "height": 158
+    },
+    {
+      "id": "doughnut/gazebo",
+      "name": "Cake gazebo",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 830,
+      "y": 850,
+      "width": 179,
+      "height": 163
+    },
+    {
+      "id": "doughnut/fountain",
+      "name": "Donut fountain",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1019,
+      "y": 856,
+      "width": 222,
+      "height": 159
+    },
+    {
+      "id": "doughnut/balloon-arch-gifts",
+      "name": "Balloon arch with gifts",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1250,
+      "y": 860,
+      "width": 192,
+      "height": 152
+    },
+    {
+      "id": "doughnut/crystals-a",
+      "name": "Crystals A",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 27,
+      "y": 1026,
+      "width": 90,
+      "height": 54
+    },
+    {
+      "id": "doughnut/crystals-b",
+      "name": "Crystals B",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 141,
+      "y": 1026,
+      "width": 96,
+      "height": 54
+    },
+    {
+      "id": "doughnut/crystals-c",
+      "name": "Crystals C",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 259,
+      "y": 1031,
+      "width": 72,
+      "height": 46
+    },
+    {
+      "id": "doughnut/crystals-d",
+      "name": "Crystals D",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 358,
+      "y": 1031,
+      "width": 56,
+      "height": 44
+    },
+    {
+      "id": "doughnut/star",
+      "name": "Star",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 448,
+      "y": 1030,
+      "width": 53,
+      "height": 48,
+      "collectible": true
+    },
+    {
+      "id": "doughnut/gem",
+      "name": "Gem",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 528,
+      "y": 1029,
+      "width": 43,
+      "height": 49,
+      "collectible": true
+    },
+    {
+      "id": "doughnut/heart",
+      "name": "Heart",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 597,
+      "y": 1032,
+      "width": 50,
+      "height": 44,
+      "collectible": true
+    },
+    {
+      "id": "doughnut/swirl-candy",
+      "name": "Swirl candy",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 673,
+      "y": 1032,
+      "width": 47,
+      "height": 45,
+      "collectible": true
+    },
+    {
+      "id": "doughnut/wrapped-candy",
+      "name": "Wrapped candy",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 740,
+      "y": 1035,
+      "width": 63,
+      "height": 36,
+      "collectible": true
+    },
+    {
+      "id": "doughnut/sprinkles-a",
+      "name": "Sprinkles A",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1192,
+      "y": 1033,
+      "width": 80,
+      "height": 34
+    },
+    {
+      "id": "doughnut/sprinkles-b",
+      "name": "Sprinkles B",
+      "atlas": "doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+      "x": 1310,
+      "y": 1031,
+      "width": 96,
+      "height": 39
+    },
+    {
+      "id": "doughnut/grass-block",
+      "name": "Grass block",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 8,
+      "y": 7,
+      "width": 175,
+      "height": 151,
+      "solid": true
+    },
+    {
+      "id": "doughnut/star-platform-wide",
+      "name": "Wide star platform",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 13,
+      "y": 187,
+      "width": 195,
+      "height": 76,
+      "solid": true
+    },
+    {
+      "id": "doughnut/star-platform-small",
+      "name": "Small star platform",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 227,
+      "y": 188,
+      "width": 130,
+      "height": 75,
+      "solid": true
+    },
+    {
+      "id": "doughnut/star-platform-mid",
+      "name": "Mid star platform",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 378,
+      "y": 187,
+      "width": 138,
+      "height": 76,
+      "solid": true
+    },
+    {
+      "id": "doughnut/grass-star-platform",
+      "name": "Grass star platform",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 973,
+      "y": 181,
+      "width": 138,
+      "height": 81,
+      "solid": true
+    },
+    {
+      "id": "doughnut/glow-platform",
+      "name": "Glow platform",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 1126,
+      "y": 188,
+      "width": 147,
+      "height": 83,
+      "solid": true
+    },
+    {
+      "id": "doughnut/pennant-bar",
+      "name": "Pennant bar",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 1293,
+      "y": 192,
+      "width": 139,
+      "height": 53
+    },
+    {
+      "id": "doughnut/slope-a",
+      "name": "Frosting slope A",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 17,
+      "y": 292,
+      "width": 192,
+      "height": 101
+    },
+    {
+      "id": "doughnut/slope-b",
+      "name": "Frosting slope B",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 234,
+      "y": 292,
+      "width": 201,
+      "height": 101
+    },
+    {
+      "id": "doughnut/slope-c",
+      "name": "Frosting slope C",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 456,
+      "y": 301,
+      "width": 161,
+      "height": 91
+    },
+    {
+      "id": "doughnut/climb-wall-pink",
+      "name": "Pink climbing wall",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 17,
+      "y": 421,
+      "width": 116,
+      "height": 174,
+      "climbable": true
+    },
+    {
+      "id": "doughnut/climb-wall-choc",
+      "name": "Chocolate climbing wall",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 148,
+      "y": 421,
+      "width": 109,
+      "height": 175,
+      "climbable": true
+    },
+    {
+      "id": "doughnut/climb-wall-rose",
+      "name": "Rose climbing wall",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 269,
+      "y": 421,
+      "width": 103,
+      "height": 176,
+      "climbable": true
+    },
+    {
+      "id": "doughnut/climb-wall-waffle",
+      "name": "Waffle climbing wall",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 386,
+      "y": 421,
+      "width": 106,
+      "height": 176,
+      "climbable": true
+    },
+    {
+      "id": "doughnut/ladder-gold",
+      "name": "Gold ladder",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 631,
+      "y": 429,
+      "width": 79,
+      "height": 166,
+      "climbable": true
+    },
+    {
+      "id": "doughnut/ladder-candy",
+      "name": "Candy ladder",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 724,
+      "y": 428,
+      "width": 74,
+      "height": 167,
+      "climbable": true
+    },
+    {
+      "id": "doughnut/ladder-purple",
+      "name": "Purple ladder",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 812,
+      "y": 428,
+      "width": 78,
+      "height": 167,
+      "climbable": true
+    },
+    {
+      "id": "doughnut/pink-bowl",
+      "name": "Pink bowl",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 1057,
+      "y": 473,
+      "width": 139,
+      "height": 83,
+      "solid": true
+    },
+    {
+      "id": "doughnut/arch-chocolate-big",
+      "name": "Big chocolate arch",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 1198,
+      "y": 408,
+      "width": 244,
+      "height": 175
+    },
+    {
+      "id": "doughnut/waffle-slide",
+      "name": "Waffle slide",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 13,
+      "y": 615,
+      "width": 260,
+      "height": 147
+    },
+    {
+      "id": "doughnut/ring-pink",
+      "name": "Pink ring donut",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 296,
+      "y": 628,
+      "width": 144,
+      "height": 134
+    },
+    {
+      "id": "doughnut/ring-chocolate",
+      "name": "Chocolate ring donut",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 460,
+      "y": 630,
+      "width": 145,
+      "height": 132
+    },
+    {
+      "id": "doughnut/ring-blue",
+      "name": "Blue ring donut",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 621,
+      "y": 630,
+      "width": 143,
+      "height": 132
+    },
+    {
+      "id": "doughnut/ring-white",
+      "name": "White ring donut",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 784,
+      "y": 629,
+      "width": 146,
+      "height": 132
+    },
+    {
+      "id": "doughnut/cookie-big",
+      "name": "Big cookie",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 950,
+      "y": 637,
+      "width": 138,
+      "height": 126
+    },
+    {
+      "id": "doughnut/donut-sparkle",
+      "name": "Sparkle donut",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 147,
+      "y": 804,
+      "width": 107,
+      "height": 103,
+      "collectible": true
+    },
+    {
+      "id": "doughnut/star-glow",
+      "name": "Glow star",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 261,
+      "y": 812,
+      "width": 104,
+      "height": 92,
+      "collectible": true
+    },
+    {
+      "id": "doughnut/hearts",
+      "name": "Hearts",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 373,
+      "y": 833,
+      "width": 145,
+      "height": 45
+    },
+    {
+      "id": "doughnut/signpost",
+      "name": "Signpost",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 686,
+      "y": 780,
+      "width": 139,
+      "height": 138
+    },
+    {
+      "id": "doughnut/sprinkles-pile",
+      "name": "Sprinkles pile",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 829,
+      "y": 825,
+      "width": 131,
+      "height": 84
+    },
+    {
+      "id": "doughnut/confetti",
+      "name": "Confetti",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 978,
+      "y": 798,
+      "width": 115,
+      "height": 111
+    },
+    {
+      "id": "doughnut/star-garland",
+      "name": "Star garland",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 1229,
+      "y": 804,
+      "width": 208,
+      "height": 82
+    },
+    {
+      "id": "doughnut/plate",
+      "name": "Plain plate",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 7,
+      "y": 944,
+      "width": 240,
+      "height": 118
+    },
+    {
+      "id": "doughnut/banner-ornate",
+      "name": "Ornate banner",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 248,
+      "y": 921,
+      "width": 359,
+      "height": 143
+    },
+    {
+      "id": "doughnut/flowers",
+      "name": "Flowers",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 616,
+      "y": 954,
+      "width": 163,
+      "height": 101
+    },
+    {
+      "id": "doughnut/mushroom",
+      "name": "Mushroom",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 795,
+      "y": 946,
+      "width": 120,
+      "height": 108
+    },
+    {
+      "id": "doughnut/lollipops",
+      "name": "Lollipops",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 931,
+      "y": 938,
+      "width": 120,
+      "height": 117,
+      "collectible": true
+    },
+    {
+      "id": "doughnut/crystal",
+      "name": "Crystal",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 1060,
+      "y": 949,
+      "width": 126,
+      "height": 108
+    },
+    {
+      "id": "doughnut/barrel",
+      "name": "Barrel",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 1199,
+      "y": 947,
+      "width": 103,
+      "height": 108,
+      "solid": true
+    },
+    {
+      "id": "doughnut/spotlight",
+      "name": "Spotlight",
+      "atlas": "doughnut/glossy_doughnut_world_asset_atlas.png",
+      "x": 1320,
+      "y": 929,
+      "width": 111,
+      "height": 126
+    }
+  ]
 }

@@ -2,26 +2,73 @@ package game
 
 import (
 	"fmt"
+	"image/color"
 	"log"
+	"math"
+	"strconv"
 
 	"gaia.com/assets"
 	"gaia.com/internal/camera"
 	"gaia.com/internal/editor"
+	"gaia.com/internal/fx"
+	"gaia.com/internal/hud"
 	"gaia.com/internal/level"
 	"gaia.com/internal/player"
+	"gaia.com/internal/progress"
 	"gaia.com/internal/scene"
+	"gaia.com/internal/sfx"
+	"gaia.com/internal/world"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
+const (
+	// The game is laid out for this size and scaled to the window, so text
+	// and the HUD always fit whatever the window or screen size.
+	screenWidth        = 1280
+	screenHeight       = 720
+	delta              = 1.0 / 60
+	titleSeconds       = 3.2
+	hintSeconds        = 7.0
+	celebrationSeconds = 6.0 // after this the next level loads (or replay is offered)
+	comboWindow        = 0.9 // pickups closer together than this climb the scale
+)
+
+var levelTitles = map[string]string{
+	level.CircusID:   "קרקס",
+	level.DoughnutID: "סופגניות",
+}
+
+var (
+	gold  = color.RGBA{255, 232, 110, 255}
+	pink  = color.RGBA{255, 160, 205, 255}
+	white = color.RGBA{255, 255, 255, 255}
+)
+
 type Game struct {
+	catalog  *assets.Catalog
 	levels   *level.Manager
 	players  *player.Players
 	renderer *scene.Renderer
 	editor   *editor.Editor
+	hud      *hud.HUD
+	progress *progress.Progress
+	confetti *hud.Confetti
+	world    *world.World
+	fx       *fx.FX
+	sfx      *sfx.Player
 	camera   camera.Camera
 	width    int
 	height   int
+
+	levelSeconds float64 // time since the current level started (for the title)
+	celebrating  bool
+	celebrateFor float64
+	combo        int
+	sinceCollect float64
+	starPop      float64
+	bunnyPop     float64
+	input        func() player.Input // keyboard; the screenshot tool scripts it
 }
 
 func NewGame() (*Game, error) {
@@ -37,61 +84,332 @@ func NewGame() (*Game, error) {
 	if err != nil {
 		return nil, fmt.Errorf("initialize players: %w", err)
 	}
+	overlay, err := hud.New()
+	if err != nil {
+		return nil, fmt.Errorf("initialize hud: %w", err)
+	}
+	overlay.ScreenWidth = screenWidth
+	sprite := func(id string) *ebiten.Image {
+		if s, ok := catalog.Sprite(id); ok {
+			return s.Image
+		}
+		return nil
+	}
 	game := &Game{
+		catalog:  catalog,
 		levels:   levels,
 		players:  players,
 		renderer: scene.NewRenderer(catalog),
-		width:    1280,
-		height:   720,
+		hud:      overlay,
+		progress: progress.New(),
+		confetti: hud.NewConfetti(),
+		world:    world.New(catalog),
+		fx:       fx.New(sprite("doughnut/star"), sprite("doughnut/heart")),
+		sfx:      sfx.New(),
+		width:    screenWidth,
+		height:   screenHeight,
+		input:    readInput,
 	}
 	game.editor = editor.New(catalog, levels, &game.camera)
+	if err := game.startLevel(level.CircusID, false); err != nil {
+		return nil, err
+	}
 	return game, nil
+}
+
+func (g *Game) spriteInfo(id string) (progress.SpriteInfo, bool) {
+	sprite, ok := g.catalog.Sprite(id)
+	if !ok {
+		return progress.SpriteInfo{}, false
+	}
+	b := sprite.Image.Bounds()
+	return progress.SpriteInfo{
+		Width: float64(b.Dx()), Height: float64(b.Dy()),
+		Collectible: sprite.Collectible, Finish: sprite.Finish,
+	}, true
+}
+
+// startLevel loads a level; keepParade carries the bunny friends along when
+// moving on from Circus to Doughnut.
+func (g *Game) startLevel(id string, keepParade bool) error {
+	if err := g.levels.SelectLevel(id); err != nil {
+		return err
+	}
+	g.players.Reset()
+	gx, gy := g.players.GaiaFeet()
+	g.world.Reset(g.levels.CurrentFrame(), gx, gy, keepParade)
+	g.levelSeconds = 0
+	g.celebrating = false
+	g.confetti.Clear()
+	g.fx.Clear()
+	g.camera = camera.Camera{}
+	g.followCamera(1)
+	return nil
+}
+
+func (g *Game) newGame() error {
+	g.progress.Reset()
+	g.sfx.StopMusic()
+	return g.startLevel(level.CircusID, false)
+}
+
+func readInput() player.Input {
+	pressed := ebiten.IsKeyPressed
+	just := inpututil.IsKeyJustPressed
+	return player.Input{
+		Left:      pressed(ebiten.KeyArrowLeft) || pressed(ebiten.KeyA),
+		Right:     pressed(ebiten.KeyArrowRight) || pressed(ebiten.KeyD),
+		Up:        pressed(ebiten.KeyArrowUp) || pressed(ebiten.KeyW),
+		Down:      pressed(ebiten.KeyArrowDown) || pressed(ebiten.KeyS),
+		Jump:      just(ebiten.KeySpace),
+		UpPressed: just(ebiten.KeyArrowUp) || just(ebiten.KeyW),
+	}
 }
 
 func (g *Game) Update() error {
 	if inpututil.IsKeyJustPressed(ebiten.KeyTab) {
 		g.editor.Toggle()
 	}
+	if inpututil.IsKeyJustPressed(ebiten.KeyF) && !g.editor.Active() {
+		ebiten.SetFullscreen(!ebiten.IsFullscreen())
+	}
 	if g.editor.Active() {
-		g.followCamera()
+		g.followCamera(1)
 		return g.editor.Update(g.width, g.height)
 	}
-	if inpututil.IsKeyJustPressed(ebiten.Key1) {
-		if err := g.levels.SelectLevel(level.CircusID); err != nil {
-			return err
+	if inpututil.IsKeyJustPressed(ebiten.KeyM) {
+		g.sfx.Muted = !g.sfx.Muted
+		if g.sfx.Muted {
+			g.sfx.StopMusic()
 		}
+	}
+	if inpututil.IsKeyJustPressed(ebiten.Key1) {
+		return g.newGame()
 	}
 	if inpututil.IsKeyJustPressed(ebiten.Key2) {
-		if err := g.levels.SelectLevel(level.DoughnutID); err != nil {
-			return err
-		}
+		return g.startLevel(level.DoughnutID, true)
 	}
-	g.players.Update(1.0/60, g.levels.Current(), g.levels.CurrentFrame())
-	g.followCamera()
+	g.levelSeconds += delta
+	g.sinceCollect += delta
+	g.starPop = max(0, g.starPop-delta*3)
+	g.bunnyPop = max(0, g.bunnyPop-delta*3)
+	g.fx.Update(delta)
+	if g.fx.Arrived > 0 {
+		g.starPop = 1
+	}
+	current := g.levels.Current()
+	frame := g.levels.CurrentFrame()
+
+	if g.celebrating {
+		g.players.Idle(delta, current, frame)
+		gx, gy := g.players.GaiaFeet()
+		g.world.Update(delta, gx, gy, false, frame, g.groundFunc())
+		g.confetti.Update(delta, g.width, g.height)
+		g.celebrateFor += delta
+		g.followCamera(delta)
+		return g.advanceAfterCelebration()
+	}
+
+	events := g.players.Update(delta, g.input(), current, frame)
+	g.playerEffects(events)
+	gx, gy := g.players.GaiaFeet()
+	for _, e := range g.world.Update(delta, gx, gy, g.players.GaiaAirborne(), frame, g.groundFunc()) {
+		g.worldEffect(e)
+	}
+	gaia := progress.GaiaRect(gx, gy)
+	placements := frame.Placements
+	for _, index := range g.progress.Collect(g.levels.CurrentID(), placements, g.spriteInfo, gaia) {
+		g.collected(placements[index])
+	}
+	if progress.ReachedFinish(placements, g.spriteInfo, gaia) {
+		g.finish()
+	}
+	g.followCamera(delta)
 	return nil
 }
 
-func (g *Game) followCamera() {
+// groundFunc lets bunnies land on the same surfaces as Gaia.
+func (g *Game) groundFunc() func(x, y float64) float64 {
+	current, frame := g.levels.Current(), g.levels.CurrentFrame()
+	return func(x, y float64) float64 { return g.players.SurfaceBelow(x, y, current, frame) }
+}
+
+func (g *Game) playerEffects(e player.Events) {
+	if e.Jumped {
+		gx, gy := g.players.GaiaFeet()
+		g.fx.Dust(gx, gy, 4)
+		g.sfx.Play(sfx.Jump)
+	}
+	if e.Landed {
+		g.fx.Dust(e.LandX, e.LandY, 6)
+		g.sfx.Play(sfx.Land)
+	}
+	for _, b := range e.Bounces {
+		g.world.Bounced(b.Index)
+		g.fx.Sparkles(b.X, b.Y, 10, 260)
+		if b.Gaia {
+			g.sfx.Play(sfx.Boing)
+		}
+	}
+}
+
+func (g *Game) worldEffect(e world.Event) {
+	switch e.Kind {
+	case world.NewFriend:
+		g.fx.Hearts(e.X, e.Y, 6)
+		g.fx.Popup(e.X, e.Y-40, "חבר חדש!", true, pink, 38)
+		g.sfx.Play(sfx.Bunny)
+		g.bunnyPop = 1
+	case world.ThroughHoop:
+		g.fx.Sparkles(e.X, e.Y, 28, 420)
+		g.sfx.Play(sfx.Hoop)
+		if e.Bonus > 0 {
+			g.progress.Stars += e.Bonus
+			g.starPop = 1
+			g.fx.Popup(e.X, e.Y-60, "וואו!", true, gold, 54)
+			g.fx.Popup(e.X, e.Y+10, "+"+strconv.Itoa(e.Bonus), false, white, 40)
+		}
+	}
+}
+
+// collected celebrates a picked-up treat: chime, sparkles, "+1", and the
+// treat flies up into the counter.
+func (g *Game) collected(p level.Placement) {
+	if g.sinceCollect > comboWindow {
+		g.combo = 0
+	}
+	g.sinceCollect = 0
+	g.sfx.Collect(g.combo)
+	g.combo++
+	sprite, ok := g.catalog.Sprite(p.AssetID)
+	if !ok {
+		return
+	}
+	b := sprite.Image.Bounds()
+	cx := p.X + float64(b.Dx())*p.Scale/2
+	cy := p.Y + float64(b.Dy())*p.Scale/2
+	g.fx.Sparkles(cx, cy, 12, 240)
+	g.fx.Popup(cx, cy-30, "+1", false, white, 36)
+	sx, sy := g.camera.WorldToScreen(cx, cy)
+	g.fx.Fly(sprite.Image, sx, sy, 54, 46, p.Scale)
+}
+
+func (g *Game) finish() {
+	g.celebrating = true
+	g.celebrateFor = 0
+	g.confetti.Burst(g.width, 160)
+	g.world.Celebrate()
+	gx, gy := g.players.GaiaFeet()
+	g.fx.Sparkles(gx, gy-60, 40, 520)
+	if g.levels.CurrentID() == level.DoughnutID {
+		g.sfx.Play(sfx.Birthday)
+	} else {
+		g.sfx.Play(sfx.Fanfare)
+	}
+}
+
+// advanceAfterCelebration moves Circus -> Doughnut; after the final cake
+// celebration, Space or Enter starts the adventure again.
+func (g *Game) advanceAfterCelebration() error {
+	if g.celebrateFor < celebrationSeconds {
+		return nil
+	}
+	if g.levels.CurrentID() == level.CircusID {
+		return g.startLevel(level.DoughnutID, true)
+	}
+	if inpututil.IsKeyJustPressed(ebiten.KeySpace) || inpututil.IsKeyJustPressed(ebiten.KeyEnter) {
+		return g.newGame()
+	}
+	return nil
+}
+
+func (g *Game) followCamera(dt float64) {
 	gaiaX, gaiaY := g.players.GaiaPosition()
 	viewportWidth := g.width
 	if g.editor.Active() {
 		viewportWidth = max(1, viewportWidth-g.editor.PanelWidth())
+		g.camera.Follow(gaiaX, gaiaY, viewportWidth, g.height, g.levels.Current().Width, g.levels.Current().Height)
+		return
 	}
-	g.camera.Follow(gaiaX, gaiaY, viewportWidth, g.height, g.levels.Current().Width, g.levels.Current().Height)
+	lookAhead := 140.0
+	if g.players.GaiaFacingLeft() {
+		lookAhead = -140
+	}
+	g.camera.Approach(gaiaX, gaiaY, lookAhead, viewportWidth, g.height, g.levels.Current().Width, g.levels.Current().Height, dt)
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
-	g.renderer.Draw(screen, g.levels.CurrentFrame(), g.camera)
-	g.players.Draw(screen, g.camera)
+	current := g.levels.Current()
+	frame := g.levels.CurrentFrame()
 	if g.editor.Active() {
+		g.renderer.Draw(screen, frame, g.camera, nil, nil)
+		g.players.Draw(screen, g.camera, current, frame)
 		g.editor.Draw(screen, g.width, g.height)
+		return
+	}
+	g.renderer.Draw(screen, frame, g.camera, g.progress.Hidden(g.levels.CurrentID()), g.world.Decorate)
+	g.world.Draw(screen, g.camera)
+	g.players.Draw(screen, g.camera, current, frame)
+	g.fx.Draw(screen, g.camera, g.drawText)
+	g.drawOverlay(screen)
+}
+
+func (g *Game) drawText(screen *ebiten.Image, s string, x, y, size, alpha, scale float64, rtl bool, tint color.Color) {
+	g.hud.Text(screen, s, x, y, hud.Style{Size: size, Fill: tint, RTL: rtl, Alpha: alpha, Scale: scale})
+}
+
+func (g *Game) drawOverlay(screen *ebiten.Image) {
+	var star *ebiten.Image
+	if sprite, ok := g.catalog.Sprite("circus/star"); ok {
+		star = sprite.Image
+	}
+	g.hud.DrawCounters(screen, []hud.Counter{
+		{Icon: star, Value: strconv.Itoa(g.progress.Stars), Pop: g.starPop},
+		{Icon: g.world.BunnyImage(), Value: strconv.Itoa(g.world.Friends()), Pop: g.bunnyPop},
+	})
+	cx := float64(g.width) / 2
+	if g.levelSeconds < titleSeconds && !g.celebrating {
+		t := g.levelSeconds
+		g.hud.Text(screen, levelTitles[g.levels.CurrentID()], cx, 150, hud.Style{
+			Size: 110, Fill: gold, RTL: true,
+			Scale: backOut(min(1, t/0.6)),
+			Alpha: min(1, (titleSeconds-t)/0.5),
+		})
+	}
+	if g.levelSeconds < hintSeconds && !g.celebrating && g.levels.CurrentID() == level.CircusID && g.progress.Stars == 0 {
+		alpha := min(1, (hintSeconds-g.levelSeconds)/0.8, g.levelSeconds/0.8)
+		g.hud.Text(screen, "חיצים – ללכת   ·   רווח – לקפוץ   ·   למעלה – לטפס בסולם", cx, float64(g.height)-46,
+			hud.Style{Size: 30, Fill: white, RTL: true, Alpha: alpha})
+	}
+	if g.celebrating {
+		g.confetti.Draw(screen, g.hud.Pixel())
+		message := "כל הכבוד גאיה!"
+		final := g.levels.CurrentID() == level.DoughnutID
+		if final {
+			message = "יום הולדת שמח גאיה!"
+		}
+		t := g.celebrateFor
+		g.hud.Text(screen, message, cx, float64(g.height)/2-60, hud.Style{
+			Size: 104, Fill: gold, RTL: true,
+			Scale: backOut(min(1, t/0.6)) * (1 + 0.03*math.Sin(t*4)),
+		})
+		if final && t > 2 {
+			g.hud.Text(screen, "רווח – משחקים שוב", cx, float64(g.height)/2+50, hud.Style{
+				Size: 40, Fill: white, RTL: true, Alpha: min(1, (t-2)/0.5),
+			})
+		}
 	}
 }
 
+// backOut overshoots a little then settles: a playful pop-in.
+func backOut(t float64) float64 {
+	const c = 1.9
+	t--
+	return 1 + (c+1)*t*t*t + c*t*t
+}
+
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
-	g.width = max(1, outsideWidth)
-	g.height = max(1, outsideHeight)
-	return g.width, g.height
+	return screenWidth, screenHeight
 }
 
 func RunGame() {
@@ -100,6 +418,7 @@ func RunGame() {
 		log.Fatal(err)
 	}
 	ebiten.SetWindowSize(game.width, game.height)
+	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
 	ebiten.SetWindowTitle("Gaia")
 	if err := ebiten.RunGame(game); err != nil {
 		log.Fatal(err)

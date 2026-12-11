@@ -21,3 +21,13 @@ func (c Camera) ScreenToWorld(x, y float64) (float64, float64) {
 func clamp(value, lower, upper float64) float64 {
 	return min(max(value, lower), upper)
 }
+
+// Approach eases the camera toward the Follow position for (x, y); the
+// look-ahead shifts the view toward where the player is heading.
+func (c *Camera) Approach(x, y, lookAhead float64, viewportWidth, viewportHeight, levelWidth, levelHeight int, delta float64) {
+	target := *c
+	target.Follow(x+lookAhead, y, viewportWidth, viewportHeight, levelWidth, levelHeight)
+	k := min(1, 6*delta)
+	c.X += (target.X - c.X) * k
+	c.Y += (target.Y - c.Y) * k
+}

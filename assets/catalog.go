@@ -14,16 +14,36 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
-//go:embed animations circus doughnut regions.json
+//go:embed animations circus doughnut fonts regions.json
 var files embed.FS
 
+// HebrewFont returns the embedded Fredoka variable font: rounded, playful and
+// with Hebrew glyphs (SIL OFL, see fonts/OFL.txt).
+func HebrewFont() ([]byte, error) {
+	return files.ReadFile("fonts/Fredoka.ttf")
+}
+
 type Sprite struct {
-	ID         string
-	Name       string
-	Image      *ebiten.Image
-	Atlas      bool
-	Background bool
-	Solid      bool
+	ID          string
+	Name        string
+	Image       *ebiten.Image
+	Atlas       bool
+	Background  bool
+	Solid       bool
+	Collectible bool
+	Finish      bool
+	Bouncy      bool // trampolines and spring pads launch Gaia high
+	Climbable   bool // ladders and climbing walls
+	Hoop        bool // jump through it for a bonus
+	Critter     bool // drawn as a living, hopping animal instead of a prop
+	Sway        bool // balloons and flags gently sway
+	// SurfaceTop is how far below the sprite's top edge (in source pixels)
+	// the walkable surface starts, so characters stand on the grass or
+	// frosting rather than on the transparent margin above it.
+	SurfaceTop float64
+	// FeetRow is the lowest clearly opaque row (source pixels) of critters,
+	// so animals stand on the ground rather than on their soft glow.
+	FeetRow float64
 }
 
 type Animation struct {
@@ -31,10 +51,14 @@ type Animation struct {
 	Action    string
 	Frames    []*ebiten.Image
 	FrameRate int
+	// Bottoms holds, per frame, the lowest opaque row (in frame pixels):
+	// where the feet are, so every frame can be planted on the ground.
+	Bottoms []float64
 }
 
 type Catalog struct {
 	images     map[string]*ebiten.Image
+	decoded    map[string]image.Image // source pixels, used only while loading
 	sprites    map[string]Sprite
 	animations map[string]Animation
 }
@@ -52,15 +76,22 @@ type regionManifest struct {
 }
 
 type region struct {
-	ID         string `json:"id"`
-	Name       string `json:"name"`
-	Atlas      string `json:"atlas"`
-	X          int    `json:"x"`
-	Y          int    `json:"y"`
-	Width      int    `json:"width"`
-	Height     int    `json:"height"`
-	Background bool   `json:"background"`
-	Solid      bool   `json:"solid"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Atlas       string `json:"atlas"`
+	X           int    `json:"x"`
+	Y           int    `json:"y"`
+	Width       int    `json:"width"`
+	Height      int    `json:"height"`
+	Background  bool   `json:"background"`
+	Solid       bool   `json:"solid"`
+	Collectible bool   `json:"collectible"`
+	Finish      bool   `json:"finish"`
+	Bouncy      bool   `json:"bouncy"`
+	Climbable   bool   `json:"climbable"`
+	Hoop        bool   `json:"hoop"`
+	Critter     bool   `json:"critter"`
+	Sway        bool   `json:"sway"`
 }
 
 func Load() (*Catalog, error) {
@@ -70,6 +101,7 @@ func Load() (*Catalog, error) {
 func LoadFrom(source fs.FS) (*Catalog, error) {
 	catalog := &Catalog{
 		images:     make(map[string]*ebiten.Image),
+		decoded:    make(map[string]image.Image),
 		sprites:    make(map[string]Sprite),
 		animations: make(map[string]Animation),
 	}
@@ -93,7 +125,9 @@ func LoadFrom(source fs.FS) (*Catalog, error) {
 		if closeErr != nil {
 			return fmt.Errorf("close image %q: %w", filePath, closeErr)
 		}
-		catalog.images[strings.TrimSuffix(filePath, path.Ext(filePath))] = ebiten.NewImageFromImage(decoded)
+		key := strings.TrimSuffix(filePath, path.Ext(filePath))
+		catalog.images[key] = ebiten.NewImageFromImage(decoded)
+		catalog.decoded[key] = decoded
 		return nil
 	}); err != nil {
 		return nil, fmt.Errorf("load image assets: %w", err)
@@ -108,6 +142,7 @@ func LoadFrom(source fs.FS) (*Catalog, error) {
 	if err := catalog.loadRegions(source); err != nil {
 		return nil, err
 	}
+	catalog.decoded = nil
 	return catalog, nil
 }
 
@@ -136,12 +171,15 @@ func (c *Catalog) loadAnimations(source fs.FS) error {
 			return fmt.Errorf("duplicate animation %q in %q", key, filePath)
 		}
 		frames := make([]*ebiten.Image, 0, len(manifest.FramePaths))
+		bottoms := make([]float64, 0, len(manifest.FramePaths))
 		for _, framePath := range manifest.FramePaths {
-			frame, exists := c.images[strings.TrimSuffix(framePath, path.Ext(framePath))]
+			frameKey := strings.TrimSuffix(framePath, path.Ext(framePath))
+			frame, exists := c.images[frameKey]
 			if !exists {
 				return fmt.Errorf("animation %q references missing frame %q", key, framePath)
 			}
 			frames = append(frames, frame)
+			bottoms = append(bottoms, opaqueBottom(c.decoded[frameKey]))
 		}
 		if manifest.FrameRate <= 0 {
 			manifest.FrameRate = 10
@@ -151,6 +189,7 @@ func (c *Catalog) loadAnimations(source fs.FS) error {
 			Action:    manifest.Action,
 			Frames:    frames,
 			FrameRate: manifest.FrameRate,
+			Bottoms:   bottoms,
 		}
 		return nil
 	})
@@ -205,12 +244,29 @@ func (c *Catalog) loadRegions(source fs.FS) error {
 		if !ok {
 			return fmt.Errorf("sprite %q region could not be cropped", item.ID)
 		}
+		surfaceTop := 0.0
+		if item.Solid || item.Bouncy {
+			surfaceTop = surfaceRow(c.decoded[strings.TrimSuffix(item.Atlas, path.Ext(item.Atlas))], rect)
+		}
+		feetRow := float64(item.Height)
+		if item.Critter {
+			feetRow = feetRowIn(c.decoded[strings.TrimSuffix(item.Atlas, path.Ext(item.Atlas))], rect)
+		}
 		c.sprites[item.ID] = Sprite{
-			ID:         item.ID,
-			Name:       item.Name,
-			Image:      cropped,
-			Background: item.Background,
-			Solid:      item.Solid,
+			FeetRow:     feetRow,
+			ID:          item.ID,
+			Name:        item.Name,
+			Image:       cropped,
+			Background:  item.Background,
+			Solid:       item.Solid || item.Bouncy,
+			Collectible: item.Collectible,
+			Finish:      item.Finish,
+			Bouncy:      item.Bouncy,
+			Climbable:   item.Climbable,
+			Hoop:        item.Hoop,
+			Critter:     item.Critter,
+			Sway:        item.Sway,
+			SurfaceTop:  surfaceTop,
 		}
 	}
 	return nil
@@ -246,4 +302,61 @@ func (c *Catalog) HasSprite(id string) bool {
 
 func animationKey(character, action string) string {
 	return character + "/" + action
+}
+
+// opaqueBottom returns one past the lowest row with a clearly opaque pixel.
+func opaqueBottom(img image.Image) float64 {
+	if img == nil {
+		return 0
+	}
+	b := img.Bounds()
+	for y := b.Max.Y - 1; y >= b.Min.Y; y-- {
+		for x := b.Min.X; x < b.Max.X; x++ {
+			if _, _, _, a := img.At(x, y).RGBA(); a > 0x8000 {
+				return float64(y - b.Min.Y + 1)
+			}
+		}
+	}
+	return float64(b.Dy())
+}
+
+// surfaceRow finds the first row of rect (from the top) where most of the
+// middle half is solid. The atlases have soft glows and grass tufts above the
+// real walking surface; this skips them.
+func surfaceRow(img image.Image, rect image.Rectangle) float64 {
+	if img == nil {
+		return 0
+	}
+	x0, x1 := rect.Min.X+rect.Dx()/4, rect.Max.X-rect.Dx()/4
+	for y := rect.Min.Y; y < rect.Max.Y; y++ {
+		solid := 0
+		for x := x0; x < x1; x++ {
+			if _, _, _, a := img.At(x, y).RGBA(); a > 0x8000 {
+				solid++
+			}
+		}
+		if solid*10 >= (x1-x0)*6 {
+			return float64(y - rect.Min.Y)
+		}
+	}
+	return 0
+}
+
+// feetRowIn returns one past the lowest row of rect with a few solid pixels.
+func feetRowIn(img image.Image, rect image.Rectangle) float64 {
+	if img == nil {
+		return float64(rect.Dy())
+	}
+	for y := rect.Max.Y - 1; y >= rect.Min.Y; y-- {
+		solid := 0
+		for x := rect.Min.X; x < rect.Max.X; x++ {
+			if _, _, _, a := img.At(x, y).RGBA(); a > 0xC000 {
+				solid++
+			}
+		}
+		if solid >= 4 {
+			return float64(y - rect.Min.Y + 1)
+		}
+	}
+	return float64(rect.Dy())
 }

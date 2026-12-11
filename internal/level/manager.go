@@ -22,6 +22,9 @@ type Placement struct {
 	X       float64 `json:"x"`
 	Y       float64 `json:"y"`
 	Scale   float64 `json:"scale"`
+	// Parallax scrolls the placement at this fraction of camera speed.
+	// Zero (omitted) means a normal world-locked placement.
+	Parallax float64 `json:"parallax,omitempty"`
 }
 
 type Frame struct {
@@ -121,7 +124,8 @@ func validate(level *Level, validSprite func(string) bool) error {
 			}
 			if math.IsNaN(placement.X) || math.IsInf(placement.X, 0) ||
 				math.IsNaN(placement.Y) || math.IsInf(placement.Y, 0) ||
-				math.IsNaN(placement.Scale) || math.IsInf(placement.Scale, 0) || placement.Scale <= 0 {
+				math.IsNaN(placement.Scale) || math.IsInf(placement.Scale, 0) || placement.Scale <= 0 ||
+				math.IsNaN(placement.Parallax) || math.IsInf(placement.Parallax, 0) || placement.Parallax < 0 {
 				return fmt.Errorf("frame %d placement %d has invalid position or scale", frameIndex, placementIndex)
 			}
 		}
