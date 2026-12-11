@@ -10,11 +10,9 @@ import (
 )
 
 const (
-	CircusID         = "circus"
-	DoughnutID       = "doughnut"
-	DefaultWidth     = 4096
-	DefaultHeight    = 720
-	autosaveFileMode = 0o644
+	CircusID      = "circus"
+	DoughnutID    = "doughnut"
+	DefaultHeight = 720
 )
 
 type Placement struct {
@@ -39,20 +37,18 @@ type Level struct {
 	Frames []Frame `json:"frames"`
 }
 
+// Manager holds the levels, read once from disk. The game only plays the
+// first frame of each level.
 type Manager struct {
 	dir         string
 	validSprite func(string) bool
 	levels      map[string]*Level
 	currentID   string
-	frameIndex  int
 }
 
 func NewManager(dir string, validSprite func(string) bool) (*Manager, error) {
 	if validSprite == nil {
 		return nil, errors.New("sprite validator is required")
-	}
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return nil, fmt.Errorf("create level directory %q: %w", dir, err)
 	}
 	manager := &Manager{
 		dir:         dir,
@@ -61,7 +57,7 @@ func NewManager(dir string, validSprite func(string) bool) (*Manager, error) {
 		currentID:   CircusID,
 	}
 	for _, id := range []string{CircusID, DoughnutID} {
-		level, err := manager.loadOrCreate(id)
+		level, err := manager.load(id)
 		if err != nil {
 			return nil, err
 		}
@@ -70,19 +66,9 @@ func NewManager(dir string, validSprite func(string) bool) (*Manager, error) {
 	return manager, nil
 }
 
-func (m *Manager) loadOrCreate(id string) (*Level, error) {
-	filePath := m.filePath(id)
+func (m *Manager) load(id string) (*Level, error) {
+	filePath := filepath.Join(m.dir, id+".json")
 	data, err := os.ReadFile(filePath)
-	if errors.Is(err, os.ErrNotExist) {
-		level := defaultLevel(id)
-		if err := validate(level, m.validSprite); err != nil {
-			return nil, err
-		}
-		if err := writeLevel(filePath, level); err != nil {
-			return nil, err
-		}
-		return level, nil
-	}
 	if err != nil {
 		return nil, fmt.Errorf("read level %q: %w", id, err)
 	}
@@ -97,20 +83,6 @@ func (m *Manager) loadOrCreate(id string) (*Level, error) {
 		return nil, fmt.Errorf("validate level %q: %w", id, err)
 	}
 	return &level, nil
-}
-
-func defaultLevel(id string) *Level {
-	name := "Circus"
-	if id == DoughnutID {
-		name = "Doughnut"
-	}
-	return &Level{
-		ID:     id,
-		Name:   name,
-		Width:  DefaultWidth,
-		Height: DefaultHeight,
-		Frames: []Frame{{Placements: []Placement{}}},
-	}
 }
 
 func validate(level *Level, validSprite func(string) bool) error {
@@ -141,12 +113,8 @@ func (m *Manager) CurrentID() string {
 	return m.currentID
 }
 
-func (m *Manager) CurrentFrameIndex() int {
-	return m.frameIndex
-}
-
 func (m *Manager) CurrentFrame() Frame {
-	return m.Current().Frames[m.frameIndex]
+	return m.Current().Frames[0]
 }
 
 func (m *Manager) SelectLevel(id string) error {
@@ -154,87 +122,5 @@ func (m *Manager) SelectLevel(id string) error {
 		return fmt.Errorf("unknown level %q", id)
 	}
 	m.currentID = id
-	m.frameIndex = 0
-	return nil
-}
-
-func (m *Manager) AddPlacement(assetID string, x, y, scale float64) error {
-	if !m.validSprite(assetID) {
-		return fmt.Errorf("unknown asset %q", assetID)
-	}
-	placement := Placement{AssetID: assetID, X: x, Y: y, Scale: scale}
-	if err := validate(&Level{
-		Name:   "placement",
-		Width:  1,
-		Height: 1,
-		Frames: []Frame{{Placements: []Placement{placement}}},
-	}, m.validSprite); err != nil {
-		return err
-	}
-	frame := &m.Current().Frames[m.frameIndex]
-	frame.Placements = append(frame.Placements, placement)
-	return m.SaveCurrent()
-}
-
-func (m *Manager) RemovePlacement(index int) error {
-	frame := &m.Current().Frames[m.frameIndex]
-	if index < 0 || index >= len(frame.Placements) {
-		return fmt.Errorf("placement index %d is out of range", index)
-	}
-	frame.Placements = append(frame.Placements[:index], frame.Placements[index+1:]...)
-	return m.SaveCurrent()
-}
-
-func (m *Manager) AddFrame() error {
-	current := m.Current().Frames[m.frameIndex]
-	placements := append([]Placement(nil), current.Placements...)
-	m.Current().Frames = append(m.Current().Frames, Frame{Placements: placements})
-	m.frameIndex = len(m.Current().Frames) - 1
-	return m.SaveCurrent()
-}
-
-func (m *Manager) SelectFrame(index int) error {
-	if index < 0 || index >= len(m.Current().Frames) {
-		return fmt.Errorf("frame index %d is out of range", index)
-	}
-	m.frameIndex = index
-	return nil
-}
-
-func (m *Manager) SaveCurrent() error {
-	if err := validate(m.Current(), m.validSprite); err != nil {
-		return fmt.Errorf("refuse to save invalid level %q: %w", m.currentID, err)
-	}
-	return writeLevel(m.filePath(m.currentID), m.Current())
-}
-
-func (m *Manager) filePath(id string) string {
-	return filepath.Join(m.dir, id+".json")
-}
-
-func writeLevel(filePath string, level *Level) error {
-	tempFile, err := os.CreateTemp(filepath.Dir(filePath), "."+filepath.Base(filePath)+"-*.tmp")
-	if err != nil {
-		return fmt.Errorf("create level autosave for %q: %w", filePath, err)
-	}
-	tempName := tempFile.Name()
-	defer os.Remove(tempName)
-
-	encoder := json.NewEncoder(tempFile)
-	encoder.SetIndent("", "  ")
-	if err := encoder.Encode(level); err != nil {
-		_ = tempFile.Close()
-		return fmt.Errorf("encode level %q: %w", filePath, err)
-	}
-	if err := tempFile.Chmod(autosaveFileMode); err != nil {
-		_ = tempFile.Close()
-		return fmt.Errorf("set permissions on level %q: %w", filePath, err)
-	}
-	if err := tempFile.Close(); err != nil {
-		return fmt.Errorf("close level autosave %q: %w", filePath, err)
-	}
-	if err := os.Rename(tempName, filePath); err != nil {
-		return fmt.Errorf("replace level file %q: %w", filePath, err)
-	}
 	return nil
 }

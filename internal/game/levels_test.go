@@ -71,11 +71,13 @@ func TestLevelsAreCompletable(t *testing.T) {
 			i, _ := info(p.AssetID)
 			r := progress.PlacementRect(p, i)
 			top := r.Y0 + s.SurfaceTop*p.Scale
+			x0, x1 := r.X0+s.SurfaceLeft*p.Scale, r.X0+s.SurfaceRight*p.Scale
 			if s.Climbable {
 				top = r.Y0 + 6*p.Scale
+				x0, x1 = r.X0, r.X1
 			}
 			if top < floor-1 {
-				surfaces = append(surfaces, surface{x0: r.X0, x1: r.X1, top: top, bouncy: s.Bouncy, ladder: s.Climbable, bottom: r.Y1})
+				surfaces = append(surfaces, surface{x0: x0, x1: x1, top: top, bouncy: s.Bouncy, ladder: s.Climbable, bottom: r.Y1})
 			}
 		}
 		reachable := map[int]bool{0: true}

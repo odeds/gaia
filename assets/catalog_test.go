@@ -43,14 +43,18 @@ func TestLoadIncludesPlayerFramesAndPlaceableAtlasSprites(t *testing.T) {
 		"circus/carnival-skyline",
 		"doughnut/chocolate-block",
 		"doughnut/candy-kingdom-panorama",
-		"atlas/circus/circus_carnival_platformer_sprite_sheet",
 	} {
 		if !catalog.HasSprite(id) {
-			t.Errorf("missing editor sprite %q", id)
+			t.Errorf("missing sprite %q", id)
 		}
 	}
 	if sprite, _ := catalog.Sprite("circus/grass-platform"); !sprite.Solid {
 		t.Error("circus platform region should be solid")
+	}
+	// The trampoline's rim is rounded: its walkable top is narrower than the
+	// sprite, so nobody bounces on the empty air beside it.
+	if sprite, _ := catalog.Sprite("circus/trampoline"); sprite.SurfaceLeft < 8 || sprite.SurfaceRight > float64(sprite.Image.Bounds().Dx())-8 {
+		t.Errorf("trampoline surface spans %v-%v of %d px, want the visible mat only", sprite.SurfaceLeft, sprite.SurfaceRight, sprite.Image.Bounds().Dx())
 	}
 	if sprite, _ := catalog.Sprite("circus/carnival-skyline"); !sprite.Background {
 		t.Error("circus skyline region should be marked as a background")

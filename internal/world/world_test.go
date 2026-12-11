@@ -1,6 +1,7 @@
 package world
 
 import (
+	"math"
 	"testing"
 
 	"gaia.com/assets"
@@ -17,7 +18,7 @@ func setup(t *testing.T, placements ...level.Placement) (*World, level.Frame) {
 	}
 	w := New(catalog)
 	frame := level.Frame{Placements: placements}
-	w.Reset(frame, 220, floor, false)
+	w.Reset(frame, 220, floor, false, nil)
 	return w, frame
 }
 
@@ -98,3 +99,40 @@ func mustSprite(t *testing.T, w *World, id string) assets.Sprite {
 }
 
 func BunnyFeetForTest() float64 { return 91 * bunnyScale }
+
+func TestParadeLinesUpBehindGaiaOnANewLevel(t *testing.T) {
+	w, frame := setup(t)
+	for i := 0; i < 5; i++ {
+		w.parade = append(w.parade, &Bunny{friend: true, order: i})
+	}
+	ground := func(x, y float64) float64 { return floor }
+	w.Reset(frame, 220, floor, true, ground)
+	for i := 0; i < 60; i++ {
+		w.Update(1.0/60, 220, floor, false, frame, ground)
+	}
+	for i, b := range w.parade {
+		want := 220 - paradeStart - paradeSpacing*float64(i)
+		if math.Abs(b.x-want) > 12 {
+			t.Errorf("friend %d at x=%v, want lined up at %v", i, b.x, want)
+		}
+	}
+}
+
+func TestWildBunnyStaysOnItsPlatform(t *testing.T) {
+	w, frame := setup(t)
+	// A narrow ledge, 60px wide, top 400, with the floor far below.
+	ledge := func(x, y float64) float64 {
+		if x+FootHalfWidth > 970 && x-FootHalfWidth < 1030 && y <= 400 {
+			return 400
+		}
+		return floor
+	}
+	b := &Bunny{index: 0, x: 1000, y: 400, groundY: 400, homeX: 1000}
+	w.bunnies = []*Bunny{b}
+	for i := 0; i < 60*30; i++ {
+		w.Update(1.0/60, 5000, floor, false, frame, ledge)
+		if !b.airborne && b.y != 400 {
+			t.Fatalf("wild bunny left its ledge: x=%v y=%v after %d updates", b.x, b.y, i)
+		}
+	}
+}

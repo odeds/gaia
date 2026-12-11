@@ -25,6 +25,9 @@ const (
 	maxTrailPoints = 900
 	gaiaBodyHeight = 112.0
 	hoopBonus      = 3
+	// FootHalfWidth is how far a bunny's feet reach from its centre: it
+	// stands on a surface only while its feet still touch it.
+	FootHalfWidth = 10.0
 )
 
 // Bunny is one hopping bunny, wild at its spot or a friend in the parade.
@@ -94,16 +97,28 @@ func New(catalog *assets.Catalog) *World {
 	return w
 }
 
-// Reset prepares a level: wild bunnies at their spots, the parade (if any)
-// lined up behind Gaia's start position. keepParade is false on a new game.
-func (w *World) Reset(frame level.Frame, startX, startY float64, keepParade bool) {
+// Reset prepares a level: wild bunnies on the surface under their spots,
+// the parade (if any) lined up behind Gaia's start position. keepParade is
+// false on a new game; ground reports where a bunny stands (see Update).
+func (w *World) Reset(frame level.Frame, startX, startY float64, keepParade bool, ground func(x, y float64) float64) {
 	w.bunnies = nil
 	w.pads = map[int]float64{}
 	w.hoops = map[int]*hoop{}
-	w.trail = w.trail[:0]
 	w.celebrate = false
+	w.ground = ground
 	if !keepParade {
 		w.parade = nil
+	}
+	// Seed Gaia's trail along the line-up, so each friend already stands on
+	// its own spot of the path instead of rushing to her start position.
+	w.trail = w.trail[:0]
+	lineEnd := startX - paradeStart - paradeSpacing*float64(len(w.parade))
+	for x := lineEnd; x < startX; x += trailSpacing {
+		w.trail = append(w.trail, point{x, startY})
+	}
+	w.trail = append(w.trail, point{startX, startY})
+	if len(w.trail) > maxTrailPoints {
+		w.trail = w.trail[len(w.trail)-maxTrailPoints:]
 	}
 	for i, b := range w.parade {
 		b.index = -1
@@ -118,10 +133,15 @@ func (w *World) Reset(frame level.Frame, startX, startY float64, keepParade bool
 		}
 		if sprite.Critter {
 			b := sprite.Image.Bounds()
+			x := placement.X + float64(b.Dx())*placement.Scale/2
 			feet := placement.Y + sprite.FeetRow*placement.Scale
+			if ground != nil {
+				// Stand on the surface the bunny was placed on, not a pixel above.
+				feet = ground(x, feet-8)
+			}
 			bunny := &Bunny{
-				index: index, x: placement.X + float64(b.Dx())*placement.Scale/2, y: feet, groundY: feet,
-				homeX: placement.X + float64(b.Dx())*placement.Scale/2, hopIn: w.rng.Float64() * 2,
+				index: index, x: x, y: feet, groundY: feet,
+				homeX: x, hopIn: w.rng.Float64() * 2,
 				tint: bunnyTints[index%len(bunnyTints)], facingLeft: index%2 == 0,
 			}
 			w.bunnies = append(w.bunnies, bunny)
@@ -252,17 +272,44 @@ func (w *World) updateWild(b *Bunny, dt, gx float64) {
 		if b.x > b.homeX+30 || b.x > b.homeX-30 && w.rng.Intn(2) == 0 {
 			dir = -1
 		}
-		b.facingLeft = dir < 0
-		b.vx = dir * (60 + 40*w.rng.Float64())
+		speed := 60 + 40*w.rng.Float64()
 		b.vy = -260 - 60*w.rng.Float64()
+		flight := 2 * -b.vy / bunnyGravity
+		// Only hop where there is ground at the same height: turn back at a
+		// platform's edge, or hop on the spot when both ways drop away.
+		switch {
+		case w.sameGround(b, b.x+dir*speed*flight):
+		case w.sameGround(b, b.x-dir*speed*flight):
+			dir = -dir
+		default:
+			speed = 0
+		}
+		b.facingLeft = dir < 0
+		b.vx = dir * speed
 		b.hopIn = 0.6 + 1.6*w.rng.Float64()
 	}
 	b.airborne = true
 	b.squash = -0.15
 }
 
-// hop advances a ballistic hop and lands back on the bunny's ground line.
+// sameGround reports whether a wild bunny landing at x stays on its surface.
+func (w *World) sameGround(b *Bunny, x float64) bool {
+	if w.ground == nil {
+		return true
+	}
+	return math.Abs(w.ground(x, b.groundY-1)-b.groundY) < 1
+}
+
+// hop advances a wild bunny's ballistic hop and lands it on the surface
+// below, like a friend.
 func (w *World) hop(b *Bunny, dt float64) {
+	if w.ground != nil {
+		w.fall(b, dt)
+		if !b.airborne {
+			b.groundY = b.y
+		}
+		return
+	}
 	if b.airborne {
 		b.vy += bunnyGravity * dt
 		b.x += b.vx * dt

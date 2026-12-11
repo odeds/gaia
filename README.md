@@ -20,16 +20,10 @@ make run
 - `F` toggles fullscreen, `M` mutes the sounds. The window can be resized; the
   game always scales its 1280×720 layout to fit.
 - Select Circus or Doughnut during gameplay with `1` or `2`.
-- Press `Tab` to toggle the in-game level editor.
-- In the editor, click an asset in the right-hand list, then click in the
-  level view to place it. Right-click near a placement to remove it.
-- Use the editor's frame buttons or left/right arrow keys to select timeline
-  frames; use `+ FRAME` or `N` to duplicate the current scene into a new frame.
-- Scroll over the asset list to browse the available sprites.
 
-Edits are autosaved to `levels/circus.json` and `levels/doughnut.json`. Each
-timeline frame stores a complete set of asset IDs, positions, and scales;
-character animation frames remain in the asset catalog.
+The levels live in `levels/circus.json` and `levels/doughnut.json`: each
+placement is an asset ID, position and scale. Edit them by hand; the game
+plays the first frame of each file and never writes to them.
 
 ## Playing
 
@@ -59,7 +53,6 @@ OFL, `assets/fonts/OFL.txt`).
 
 ## Adding atlas sprites
 
-The original art atlases are available in the editor as whole-image assets.
 Individual level props are defined in `assets/regions.json` with an ID, display
 name, source atlas path, and pixel rectangle. Optional flags: `solid` (landable),
 `background` (scenery), `collectible`, `finish`, `bouncy` (trampoline, also
@@ -67,11 +60,11 @@ landable), `climbable` (ladder; its top is landable), `hoop`, `critter` (drawn
 as a hopping bunny instead of a still prop) and `sway` (balloons and flags).
 A placement with `"parallax": 0.3` scrolls at 30% of camera speed and is
 scenery only (never solid). Add entries there to expose more placeable sprites
-without changing the loader or editor.
+without changing the loader.
 
 Characters stand on what you see: the loader measures each solid sprite's
-walking surface (skipping grass tufts and glow above it) and the feet of every
-animation frame, so nothing floats.
+walking surface (skipping grass tufts and glow above it, and the see-through
+margins beside it) and the feet of every animation frame, so nothing floats.
 
 ## Checking the levels
 

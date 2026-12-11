@@ -6,61 +6,51 @@ import (
 	"testing"
 )
 
-func TestAutosavesPlacementsAndFrameSnapshots(t *testing.T) {
+func writeLevels(t *testing.T, circus string) string {
+	t.Helper()
 	dir := t.TempDir()
-	manager, err := NewManager(dir, func(id string) bool { return id == "circus/grass-platform" })
-	if err != nil {
-		t.Fatal(err)
+	doughnut := `{"id":"doughnut","name":"Doughnut","width":100,"height":100,"frames":[{"placements":[]}]}`
+	for name, data := range map[string]string{CircusID: circus, DoughnutID: doughnut} {
+		if err := os.WriteFile(filepath.Join(dir, name+".json"), []byte(data), 0o644); err != nil {
+			t.Fatal(err)
+		}
 	}
-	if err := manager.AddPlacement("circus/grass-platform", 120, 240, 1); err != nil {
-		t.Fatal(err)
-	}
-	if err := manager.AddFrame(); err != nil {
-		t.Fatal(err)
-	}
-	if manager.CurrentFrameIndex() != 1 {
-		t.Fatalf("current frame index is %d, want 1", manager.CurrentFrameIndex())
-	}
+	return dir
+}
 
-	reloaded, err := NewManager(dir, func(id string) bool { return id == "circus/grass-platform" })
+func TestLoadsLevelsAndSelectsThem(t *testing.T) {
+	dir := writeLevels(t, `{"id":"circus","name":"Circus","width":100,"height":100,"frames":[{"placements":[{"asset_id":"known","x":12,"y":0,"scale":1}]}]}`)
+	manager, err := NewManager(dir, func(id string) bool { return id == "known" })
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := len(reloaded.Current().Frames); got != 2 {
-		t.Fatalf("reloaded frame count is %d, want 2", got)
+	if got := manager.CurrentFrame().Placements[0].X; got != 12 {
+		t.Fatalf("circus placement x = %v, want 12", got)
 	}
-	if got := reloaded.Current().Frames[0].Placements[0].AssetID; got != "circus/grass-platform" {
-		t.Fatalf("reloaded asset ID is %q", got)
+	if err := manager.SelectLevel(DoughnutID); err != nil || manager.CurrentID() != DoughnutID {
+		t.Fatalf("SelectLevel(doughnut): err=%v current=%q", err, manager.CurrentID())
 	}
-	if got := reloaded.Current().Frames[1].Placements[0].X; got != 120 {
-		t.Fatalf("duplicated frame placement x is %v, want 120", got)
+	if err := manager.SelectLevel("nope"); err == nil {
+		t.Fatal("SelectLevel accepted an unknown level")
 	}
 }
 
-func TestRejectsUnknownAssetWhenLoadingSavedLevel(t *testing.T) {
-	dir := t.TempDir()
-	if _, err := NewManager(dir, func(id string) bool { return id == "known" }); err != nil {
-		t.Fatal(err)
-	}
-	filePath := filepath.Join(dir, CircusID+".json")
-	data := []byte(`{"id":"circus","name":"Circus","width":100,"height":100,"frames":[{"placements":[{"asset_id":"missing","x":0,"y":0,"scale":1}]}]}`)
-	if err := os.WriteFile(filePath, data, 0o644); err != nil {
-		t.Fatal(err)
-	}
+func TestRejectsUnknownAssetWhenLoadingLevel(t *testing.T) {
+	dir := writeLevels(t, `{"id":"circus","name":"Circus","width":100,"height":100,"frames":[{"placements":[{"asset_id":"missing","x":0,"y":0,"scale":1}]}]}`)
 	if _, err := NewManager(dir, func(id string) bool { return id == "known" }); err == nil {
-		t.Fatal("NewManager accepted a saved placement with an unknown asset ID")
+		t.Fatal("NewManager accepted a placement with an unknown asset ID")
 	}
 }
 
 func TestRejectsInvalidPlacements(t *testing.T) {
-	manager, err := NewManager(t.TempDir(), func(id string) bool { return id == "known" })
-	if err != nil {
-		t.Fatal(err)
+	dir := writeLevels(t, `{"id":"circus","name":"Circus","width":100,"height":100,"frames":[{"placements":[{"asset_id":"known","x":0,"y":0,"scale":0}]}]}`)
+	if _, err := NewManager(dir, func(id string) bool { return id == "known" }); err == nil {
+		t.Fatal("NewManager accepted a zero scale")
 	}
-	if err := manager.AddPlacement("unknown", 0, 0, 1); err == nil {
-		t.Fatal("AddPlacement accepted an unknown asset ID")
-	}
-	if err := manager.AddPlacement("known", 0, 0, 0); err == nil {
-		t.Fatal("AddPlacement accepted a zero scale")
+}
+
+func TestMissingLevelFileIsAnError(t *testing.T) {
+	if _, err := NewManager(t.TempDir(), func(string) bool { return true }); err == nil {
+		t.Fatal("NewManager should fail when the level files are missing")
 	}
 }

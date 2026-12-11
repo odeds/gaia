@@ -23,7 +23,7 @@ const (
 	// GroundInset: the floor sits this far above the bottom of the level,
 	// leaving room for the ground tiles drawn under it.
 	GroundInset    = 120.0
-	footHalfWidth  = 22.0 // how far from the centre the feet still count as standing
+	footHalfWidth  = 16.0 // how far past an edge the centre may be and still stand on it
 	coyoteTime     = 0.1  // grace period to jump after walking off an edge
 	jumpBufferTime = 0.12 // a jump pressed just before landing still counts
 	followDistance = 95.0
@@ -277,7 +277,17 @@ func (p *Players) updateAlon(delta float64, gaiaMoving bool, currentLevel *level
 		a.stuckSeconds = 0
 	}
 	if a.onGround && (a.stuckSeconds > 0.35 || math.Abs(distance) > 520 && gaiaSettled) {
-		p.leap(a, g.x-direction*30, g.y)
+		// Land just behind Gaia, but on whatever she stands on, so he never
+		// aims past a platform's edge and drops back down.
+		tx := g.x - direction*30
+		if s, ok := p.standingOn(g, frame); ok {
+			if s.right-s.left > 24 {
+				tx = min(max(tx, s.left+12), s.right-12)
+			} else {
+				tx = (s.left + s.right) / 2
+			}
+		}
+		p.leap(a, tx, g.y)
 	}
 	if a.jumpDelay > 0 {
 		a.jumpDelay -= delta
@@ -359,12 +369,19 @@ func (p *Players) surfaces(frame level.Frame) []surface {
 		if !exists || placement.Parallax > 0 || !sprite.Solid && !sprite.Climbable {
 			continue
 		}
-		width := float64(sprite.Image.Bounds().Dx()) * placement.Scale
-		top := placement.Y + sprite.SurfaceTop*placement.Scale
-		if sprite.Climbable {
-			top = placement.Y + 6*placement.Scale
+		s := surface{
+			left:   placement.X + sprite.SurfaceLeft*placement.Scale,
+			right:  placement.X + sprite.SurfaceRight*placement.Scale,
+			top:    placement.Y + sprite.SurfaceTop*placement.Scale,
+			index:  index,
+			bouncy: sprite.Bouncy,
 		}
-		list = append(list, surface{left: placement.X, right: placement.X + width, top: top, index: index, bouncy: sprite.Bouncy})
+		if sprite.Climbable {
+			s.left = placement.X
+			s.right = placement.X + float64(sprite.Image.Bounds().Dx())*placement.Scale
+			s.top = placement.Y + 6*placement.Scale
+		}
+		list = append(list, s)
 	}
 	return list
 }
@@ -398,20 +415,21 @@ func (p *Players) ladderAt(a *actor, frame level.Frame) (ladderZone, bool) {
 	return ladderZone{}, false
 }
 
-// SurfaceBelow returns the highest walkable height at or below y under x
-// (the floor when there is nothing else).
-func (p *Players) SurfaceBelow(x, y float64, currentLevel *level.Level, frame level.Frame) float64 {
-	return p.surfaceBelow(x, y, currentLevel, frame)
-}
-
-func (p *Players) surfaceBelow(x, y float64, currentLevel *level.Level, frame level.Frame) float64 {
+// SurfaceBelow returns the highest walkable height at or below y for
+// something centred at x whose feet reach halfWidth to each side (the floor
+// when there is nothing else).
+func (p *Players) SurfaceBelow(x, y, halfWidth float64, currentLevel *level.Level, frame level.Frame) float64 {
 	best := float64(currentLevel.Height) - GroundInset
 	for _, s := range p.surfaces(frame) {
-		if x+footHalfWidth > s.left && x-footHalfWidth < s.right && s.top >= y && s.top < best {
+		if x+halfWidth > s.left && x-halfWidth < s.right && s.top >= y && s.top < best {
 			best = s.top
 		}
 	}
 	return best
+}
+
+func (p *Players) surfaceBelow(x, y float64, currentLevel *level.Level, frame level.Frame) float64 {
+	return p.SurfaceBelow(x, y, footHalfWidth, currentLevel, frame)
 }
 
 func (p *Players) updateVertical(a *actor, currentLevel *level.Level, frame level.Frame, delta float64, events *Events, isGaia bool) {

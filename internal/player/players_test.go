@@ -173,3 +173,50 @@ func TestAlonLeapsUpToGaiaOnAPlatform(t *testing.T) {
 		t.Fatalf("Alon should have joined Gaia on the platform: y=%v onGround=%v", p.alon.y, p.alon.onGround)
 	}
 }
+
+func TestAlonJoinsGaiaAtThePlatformsBackEdge(t *testing.T) {
+	catalog := loadCatalog(t)
+	p, err := New(catalog)
+	if err != nil {
+		t.Fatal(err)
+	}
+	currentLevel := &level.Level{Width: 3000, Height: level.DefaultHeight}
+	frame := level.Frame{Placements: []level.Placement{
+		{AssetID: "circus/stripe-platform", X: 600, Y: 470, Scale: 1.5},
+	}}
+	platform, ok := p.standingOn(&actor{x: 700, y: 470}, frame)
+	if !ok {
+		t.Fatal("test platform not found")
+	}
+	// Facing right at the very back edge: "30px behind her" is off the platform.
+	p.gaia = actor{x: platform.left - footHalfWidth + 4, y: 470, onGround: true, animation: "idle"}
+	p.alon.x = 300
+	leaps := 0
+	for i := 0; i < 360; i++ {
+		wasLeaping := p.alon.leaping
+		p.Update(1.0/60, Input{}, currentLevel, frame)
+		if p.alon.leaping && !wasLeaping {
+			leaps++
+		}
+	}
+	if !p.alon.onGround || p.alon.y != 470 || leaps != 1 {
+		t.Fatalf("Alon should leap once onto Gaia's platform: y=%v onGround=%v leaps=%d", p.alon.y, p.alon.onGround, leaps)
+	}
+}
+
+func TestNobodyStandsBesideATrampolinesRim(t *testing.T) {
+	catalog := loadCatalog(t)
+	players := &Players{catalog: catalog}
+	sprite, _ := catalog.Sprite("circus/trampoline")
+	currentLevel := &level.Level{Height: 720}
+	frame := level.Frame{Placements: []level.Placement{{AssetID: "circus/trampoline", X: 100, Y: 200, Scale: 1}}}
+	// Just past the visible rim (but inside the sprite's box) Gaia falls by.
+	gaia := actor{x: 100 + sprite.SurfaceLeft - footHalfWidth - 1, y: 180, vy: 300}
+	var events Events
+	for i := 0; i < 10; i++ {
+		players.updateVertical(&gaia, currentLevel, frame, 1.0/60, &events, true)
+	}
+	if len(events.Bounces) != 0 {
+		t.Fatalf("bounced on the empty margin beside the trampoline at x=%v", gaia.x)
+	}
+}

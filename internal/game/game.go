@@ -9,7 +9,6 @@ import (
 
 	"gaia.com/assets"
 	"gaia.com/internal/camera"
-	"gaia.com/internal/editor"
 	"gaia.com/internal/fx"
 	"gaia.com/internal/hud"
 	"gaia.com/internal/level"
@@ -50,7 +49,6 @@ type Game struct {
 	levels   *level.Manager
 	players  *player.Players
 	renderer *scene.Renderer
-	editor   *editor.Editor
 	hud      *hud.HUD
 	progress *progress.Progress
 	confetti *hud.Confetti
@@ -110,7 +108,6 @@ func NewGame() (*Game, error) {
 		height:   screenHeight,
 		input:    readInput,
 	}
-	game.editor = editor.New(catalog, levels, &game.camera)
 	if err := game.startLevel(level.CircusID, false); err != nil {
 		return nil, err
 	}
@@ -137,7 +134,7 @@ func (g *Game) startLevel(id string, keepParade bool) error {
 	}
 	g.players.Reset()
 	gx, gy := g.players.GaiaFeet()
-	g.world.Reset(g.levels.CurrentFrame(), gx, gy, keepParade)
+	g.world.Reset(g.levels.CurrentFrame(), gx, gy, keepParade, g.groundFunc())
 	g.levelSeconds = 0
 	g.celebrating = false
 	g.confetti.Clear()
@@ -167,15 +164,8 @@ func readInput() player.Input {
 }
 
 func (g *Game) Update() error {
-	if inpututil.IsKeyJustPressed(ebiten.KeyTab) {
-		g.editor.Toggle()
-	}
-	if inpututil.IsKeyJustPressed(ebiten.KeyF) && !g.editor.Active() {
+	if inpututil.IsKeyJustPressed(ebiten.KeyF) {
 		ebiten.SetFullscreen(!ebiten.IsFullscreen())
-	}
-	if g.editor.Active() {
-		g.followCamera(1)
-		return g.editor.Update(g.width, g.height)
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyM) {
 		g.sfx.Muted = !g.sfx.Muted
@@ -231,7 +221,9 @@ func (g *Game) Update() error {
 // groundFunc lets bunnies land on the same surfaces as Gaia.
 func (g *Game) groundFunc() func(x, y float64) float64 {
 	current, frame := g.levels.Current(), g.levels.CurrentFrame()
-	return func(x, y float64) float64 { return g.players.SurfaceBelow(x, y, current, frame) }
+	return func(x, y float64) float64 {
+		return g.players.SurfaceBelow(x, y, world.FootHalfWidth, current, frame)
+	}
 }
 
 func (g *Game) playerEffects(e player.Events) {
@@ -325,28 +317,16 @@ func (g *Game) advanceAfterCelebration() error {
 
 func (g *Game) followCamera(dt float64) {
 	gaiaX, gaiaY := g.players.GaiaPosition()
-	viewportWidth := g.width
-	if g.editor.Active() {
-		viewportWidth = max(1, viewportWidth-g.editor.PanelWidth())
-		g.camera.Follow(gaiaX, gaiaY, viewportWidth, g.height, g.levels.Current().Width, g.levels.Current().Height)
-		return
-	}
 	lookAhead := 140.0
 	if g.players.GaiaFacingLeft() {
 		lookAhead = -140
 	}
-	g.camera.Approach(gaiaX, gaiaY, lookAhead, viewportWidth, g.height, g.levels.Current().Width, g.levels.Current().Height, dt)
+	g.camera.Approach(gaiaX, gaiaY, lookAhead, g.width, g.height, g.levels.Current().Width, g.levels.Current().Height, dt)
 }
 
 func (g *Game) Draw(screen *ebiten.Image) {
 	current := g.levels.Current()
 	frame := g.levels.CurrentFrame()
-	if g.editor.Active() {
-		g.renderer.Draw(screen, frame, g.camera, nil, nil)
-		g.players.Draw(screen, g.camera, current, frame)
-		g.editor.Draw(screen, g.width, g.height)
-		return
-	}
 	g.renderer.Draw(screen, frame, g.camera, g.progress.Hidden(g.levels.CurrentID()), g.world.Decorate)
 	g.world.Draw(screen, g.camera)
 	g.players.Draw(screen, g.camera, current, frame)

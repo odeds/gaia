@@ -8,7 +8,6 @@ import (
 	_ "image/png"
 	"io/fs"
 	"path"
-	"sort"
 	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -27,7 +26,6 @@ type Sprite struct {
 	ID          string
 	Name        string
 	Image       *ebiten.Image
-	Atlas       bool
 	Background  bool
 	Solid       bool
 	Collectible bool
@@ -41,6 +39,10 @@ type Sprite struct {
 	// the walkable surface starts, so characters stand on the grass or
 	// frosting rather than on the transparent margin above it.
 	SurfaceTop float64
+	// SurfaceLeft and SurfaceRight are the visible left and right edges of
+	// that surface (source pixels from the sprite's left edge), so nobody
+	// stands on the see-through margin beside it.
+	SurfaceLeft, SurfaceRight float64
 	// FeetRow is the lowest clearly opaque row (source pixels) of critters,
 	// so animals stand on the ground rather than on their soft glow.
 	FeetRow float64
@@ -205,25 +207,6 @@ func (c *Catalog) loadRegions(source fs.FS) error {
 		return fmt.Errorf("decode atlas region manifest: %w", err)
 	}
 
-	for _, filePath := range []string{
-		"circus/circus_carnival_platformer_sprite_sheet.png",
-		"circus/storybook_circus_carnival_asset_sheet.png",
-		"doughnut/candy_kingdom_side_scroller_asset_sheet.png",
-		"doughnut/glossy_doughnut_world_asset_atlas.png",
-	} {
-		atlas, exists := c.images[strings.TrimSuffix(filePath, path.Ext(filePath))]
-		if !exists {
-			return fmt.Errorf("missing atlas image %q", filePath)
-		}
-		id := "atlas/" + strings.TrimSuffix(filePath, path.Ext(filePath))
-		c.sprites[id] = Sprite{
-			ID:    id,
-			Name:  path.Base(strings.TrimSuffix(filePath, path.Ext(filePath))),
-			Image: atlas,
-			Atlas: true,
-		}
-	}
-
 	for _, item := range manifest.Sprites {
 		if item.ID == "" || item.Name == "" || item.Width <= 0 || item.Height <= 0 {
 			return fmt.Errorf("invalid atlas region %q: id, name, and positive dimensions are required", item.ID)
@@ -244,13 +227,15 @@ func (c *Catalog) loadRegions(source fs.FS) error {
 		if !ok {
 			return fmt.Errorf("sprite %q region could not be cropped", item.ID)
 		}
-		surfaceTop := 0.0
+		source := c.decoded[strings.TrimSuffix(item.Atlas, path.Ext(item.Atlas))]
+		surfaceTop, surfaceLeft, surfaceRight := 0.0, 0.0, float64(item.Width)
 		if item.Solid || item.Bouncy {
-			surfaceTop = surfaceRow(c.decoded[strings.TrimSuffix(item.Atlas, path.Ext(item.Atlas))], rect)
+			surfaceTop = surfaceRow(source, rect)
+			surfaceLeft, surfaceRight = surfaceSpan(source, rect, surfaceTop)
 		}
 		feetRow := float64(item.Height)
 		if item.Critter {
-			feetRow = feetRowIn(c.decoded[strings.TrimSuffix(item.Atlas, path.Ext(item.Atlas))], rect)
+			feetRow = feetRowIn(source, rect)
 		}
 		c.sprites[item.ID] = Sprite{
 			FeetRow:     feetRow,
@@ -267,6 +252,7 @@ func (c *Catalog) loadRegions(source fs.FS) error {
 			Critter:     item.Critter,
 			Sway:        item.Sway,
 			SurfaceTop:  surfaceTop,
+			SurfaceLeft: surfaceLeft, SurfaceRight: surfaceRight,
 		}
 	}
 	return nil
@@ -280,19 +266,6 @@ func (c *Catalog) Animation(character, action string) (Animation, bool) {
 func (c *Catalog) Sprite(id string) (Sprite, bool) {
 	sprite, ok := c.sprites[id]
 	return sprite, ok
-}
-
-func (c *Catalog) Sprites() []Sprite {
-	ids := make([]string, 0, len(c.sprites))
-	for id := range c.sprites {
-		ids = append(ids, id)
-	}
-	sort.Strings(ids)
-	sprites := make([]Sprite, 0, len(ids))
-	for _, id := range ids {
-		sprites = append(sprites, c.sprites[id])
-	}
-	return sprites
 }
 
 func (c *Catalog) HasSprite(id string) bool {
@@ -340,6 +313,32 @@ func surfaceRow(img image.Image, rect image.Rectangle) float64 {
 		}
 	}
 	return 0
+}
+
+// surfaceBand is how many source rows below the surface line count as the
+// walkable top: rounded tops (trampoline rims, cloud puffs) are only a few
+// pixels wide on their very first row.
+const surfaceBand = 8
+
+// surfaceSpan returns the leftmost and one-past-rightmost opaque columns
+// (relative to rect) in the band of rows just below the surface line.
+func surfaceSpan(img image.Image, rect image.Rectangle, top float64) (float64, float64) {
+	if img == nil {
+		return 0, float64(rect.Dx())
+	}
+	left, right := rect.Dx(), -1
+	y0 := rect.Min.Y + int(top)
+	for y := y0; y < min(y0+surfaceBand, rect.Max.Y); y++ {
+		for x := rect.Min.X; x < rect.Max.X; x++ {
+			if _, _, _, a := img.At(x, y).RGBA(); a > 0x8000 {
+				left, right = min(left, x-rect.Min.X), max(right, x-rect.Min.X)
+			}
+		}
+	}
+	if right < left {
+		return 0, float64(rect.Dx())
+	}
+	return float64(left), float64(right + 1)
 }
 
 // feetRowIn returns one past the lowest row of rect with a few solid pixels.
