@@ -60,3 +60,30 @@ func TestLoadIncludesPlayerFramesAndPlaceableAtlasSprites(t *testing.T) {
 		t.Error("circus skyline region should be marked as a background")
 	}
 }
+
+// Ladders are climbed facing them and stood on at their top rung, below the
+// post caps; climbing walls are stood on at their top.
+func TestLaddersStandOnTheTopRung(t *testing.T) {
+	catalog, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"circus/rope-ladder", "circus/star-ladder", "doughnut/ladder-gold", "doughnut/ladder-candy", "doughnut/ladder-purple"} {
+		sprite, _ := catalog.Sprite(id)
+		if !sprite.Climbable || !sprite.Ladder {
+			t.Errorf("%s should be a climbable ladder", id)
+		}
+		if sprite.SurfaceTop < 8 || sprite.SurfaceTop > 30 {
+			t.Errorf("%s top = %v, want its top rung", id, sprite.SurfaceTop)
+		}
+	}
+	for _, id := range []string{"circus/climb-wall-rope", "doughnut/climb-wall-pink"} {
+		if sprite, _ := catalog.Sprite(id); !sprite.Climbable || sprite.Ladder {
+			t.Errorf("%s should be a climbing wall, not a ladder", id)
+		}
+	}
+	// The long ground is stood on at the grass, not on the flowers above it.
+	if sprite, _ := catalog.Sprite("circus/ground-long"); sprite.SurfaceTop < 36 {
+		t.Errorf("ground-long top = %v, want the grass line below the flowers", sprite.SurfaceTop)
+	}
+}

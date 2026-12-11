@@ -132,7 +132,7 @@ func (g *Game) startLevel(id string, keepParade bool) error {
 	if err := g.levels.SelectLevel(id); err != nil {
 		return err
 	}
-	g.players.Reset()
+	g.players.Reset(g.levels.Current(), g.levels.CurrentFrame())
 	gx, gy := g.players.GaiaFeet()
 	g.world.Reset(g.levels.CurrentFrame(), gx, gy, keepParade, g.groundFunc())
 	g.levelSeconds = 0

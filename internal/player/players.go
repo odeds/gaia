@@ -20,9 +20,10 @@ const (
 	Gravity        = 1500.0
 	MoveSpeed      = gaiaMoveSpeed
 	climbSpeed     = 210.0
-	// GroundInset: the floor sits this far above the bottom of the level,
-	// leaving room for the ground tiles drawn under it.
-	GroundInset    = 120.0
+	// GroundInset: the fallback floor sits this far above the bottom of the
+	// level. Characters stand on the ground sprites above it; the floor only
+	// catches them where a level has no ground.
+	GroundInset    = 100.0
 	footHalfWidth  = 16.0 // how far past an edge the centre may be and still stand on it
 	coyoteTime     = 0.1  // grace period to jump after walking off an edge
 	jumpBufferTime = 0.12 // a jump pressed just before landing still counts
@@ -30,6 +31,9 @@ const (
 	BodyHeight     = 112.0 // Gaia's drawn height, for pickups and hoops
 	animationFPS   = 10.0
 	startX         = 220.0
+	// ladderClimb is the climb seen from behind, facing the ladder. Until a
+	// character has one, ladders use the side-on "climb" (for walls).
+	ladderClimb = "climb-ladder"
 )
 
 // JumpApex is how high a normal jump lifts the feet.
@@ -100,15 +104,16 @@ func New(catalog *assets.Catalog) (*Players, error) {
 		}
 	}
 	p := &Players{catalog: catalog, shadow: shadowImage()}
-	p.Reset()
+	p.Reset(&level.Level{Height: level.DefaultHeight}, level.Frame{})
 	return p, nil
 }
 
-// Reset puts both characters back at the level start, standing.
-func (p *Players) Reset() {
-	floor := level.DefaultHeight - GroundInset
-	p.gaia = actor{x: startX, y: floor, onGround: true, animation: "idle"}
-	p.alon = actor{x: startX - followDistance, y: floor, onGround: true, animation: "idle"}
+// Reset puts both characters back at the level start, standing on the
+// ground there.
+func (p *Players) Reset(currentLevel *level.Level, frame level.Frame) {
+	gaiaX, alonX := startX, startX-followDistance
+	p.gaia = actor{x: gaiaX, y: p.surfaceBelow(gaiaX, 0, currentLevel, frame), onGround: true, animation: "idle"}
+	p.alon = actor{x: alonX, y: p.surfaceBelow(alonX, 0, currentLevel, frame), onGround: true, animation: "idle"}
 	p.jumpBuffer = 0
 }
 
@@ -199,7 +204,7 @@ func (p *Players) Update(delta float64, in Input, currentLevel *level.Level, fra
 
 	switch {
 	case g.climbing:
-		g.setAnimation("climb")
+		g.setAnimation(p.climbAnimation("gaia", ladder))
 		if in.Up || in.Down || move != 0 {
 			g.animSeconds += delta
 		}
@@ -217,6 +222,17 @@ func (p *Players) Update(delta float64, in Input, currentLevel *level.Level, fra
 
 	p.updateAlon(delta, gaiaMoving, currentLevel, frame, &events)
 	return events
+}
+
+// climbAnimation picks the climb for what is being climbed: facing a
+// ladder from behind when that animation exists, side-on for a wall.
+func (p *Players) climbAnimation(character string, zone ladderZone) string {
+	if zone.ladder {
+		if _, ok := p.catalog.Animation(character, ladderClimb); ok {
+			return ladderClimb
+		}
+	}
+	return "climb"
 }
 
 // climb moves Gaia on a ladder: up/down climbs, reaching the top steps
@@ -358,6 +374,7 @@ type surface struct {
 
 type ladderZone struct {
 	left, right, top, bottom float64
+	ladder                   bool // rungs (climbed facing them), not a wall
 }
 
 // surfaces lists everything a character can stand on: solid props (at
@@ -375,11 +392,6 @@ func (p *Players) surfaces(frame level.Frame) []surface {
 			top:    placement.Y + sprite.SurfaceTop*placement.Scale,
 			index:  index,
 			bouncy: sprite.Bouncy,
-		}
-		if sprite.Climbable {
-			s.left = placement.X
-			s.right = placement.X + float64(sprite.Image.Bounds().Dx())*placement.Scale
-			s.top = placement.Y + 6*placement.Scale
 		}
 		list = append(list, s)
 	}
@@ -405,8 +417,9 @@ func (p *Players) ladderAt(a *actor, frame level.Frame) (ladderZone, bool) {
 		z := ladderZone{
 			left:   placement.X + 10*placement.Scale,
 			right:  placement.X + float64(b.Dx()-10)*placement.Scale,
-			top:    placement.Y + 6*placement.Scale,
+			top:    placement.Y + sprite.SurfaceTop*placement.Scale,
 			bottom: placement.Y + float64(b.Dy())*placement.Scale,
+			ladder: sprite.Ladder,
 		}
 		if a.x > z.left && a.x < z.right && a.y >= z.top-2 && a.y <= z.bottom+30 {
 			return z, true
@@ -572,7 +585,7 @@ func animationFrameIndex(a actor, animation assets.Animation) int {
 		t = min(max(t, 0), 1)
 		return 5 + int(math.Round(t*6))
 	}
-	if a.animation == "climb" {
+	if a.animation == "climb" || a.animation == ladderClimb {
 		frameRate = 18
 	}
 	return int(a.animSeconds*frameRate) % n

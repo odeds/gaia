@@ -89,7 +89,10 @@ func TestClimbsALadderToItsTop(t *testing.T) {
 	for i := 0; i < 240; i++ {
 		p.Update(1.0/60, Input{Up: true}, currentLevel, frame)
 	}
-	top := floor - height + 12
+	if ladder.SurfaceTop < 10 {
+		t.Fatalf("rope-ladder top = %v, want the top rung, below the post caps", ladder.SurfaceTop)
+	}
+	top := floor - height + ladder.SurfaceTop*2
 	if !p.gaia.onGround || p.gaia.y != top {
 		t.Fatalf("after climbing: y=%v (want ladder top %v) onGround=%v climbing=%v", p.gaia.y, top, p.gaia.onGround, p.gaia.climbing)
 	}

@@ -32,12 +32,14 @@ type Sprite struct {
 	Finish      bool
 	Bouncy      bool // trampolines and spring pads launch Gaia high
 	Climbable   bool // ladders and climbing walls
+	Ladder      bool // a climbable ladder (rungs), climbed facing it; else a climbing wall
 	Hoop        bool // jump through it for a bonus
 	Critter     bool // drawn as a living, hopping animal instead of a prop
 	Sway        bool // balloons and flags gently sway
 	// SurfaceTop is how far below the sprite's top edge (in source pixels)
 	// the walkable surface starts, so characters stand on the grass or
-	// frosting rather than on the transparent margin above it.
+	// frosting rather than on the transparent margin or the flowers above
+	// it. For a ladder it is the top rung; for a climbing wall its top.
 	SurfaceTop float64
 	// SurfaceLeft and SurfaceRight are the visible left and right edges of
 	// that surface (source pixels from the sprite's left edge), so nobody
@@ -91,9 +93,14 @@ type region struct {
 	Finish      bool   `json:"finish"`
 	Bouncy      bool   `json:"bouncy"`
 	Climbable   bool   `json:"climbable"`
+	Ladder      bool   `json:"ladder"`
 	Hoop        bool   `json:"hoop"`
 	Critter     bool   `json:"critter"`
 	Sway        bool   `json:"sway"`
+	// SurfaceY, when set, is the walking line in source pixels from the
+	// sprite's top, for sprites whose top is covered in opaque leaves and
+	// flowers that the measurement cannot tell from the ground under them.
+	SurfaceY *float64 `json:"surface_y"`
 }
 
 func Load() (*Catalog, error) {
@@ -233,6 +240,17 @@ func (c *Catalog) loadRegions(source fs.FS) error {
 			surfaceTop = surfaceRow(source, rect)
 			surfaceLeft, surfaceRight = surfaceSpan(source, rect, surfaceTop)
 		}
+		if item.Climbable {
+			surfaceTop = climbTop
+			if item.Ladder {
+				// Stand on the top rung, between the posts and their caps.
+				surfaceTop = topRungRow(source, rect) + rungSink
+				surfaceLeft, surfaceRight = float64(item.Width)/4, float64(item.Width)*3/4
+			}
+		}
+		if item.SurfaceY != nil {
+			surfaceTop = *item.SurfaceY
+		}
 		feetRow := float64(item.Height)
 		if item.Critter {
 			feetRow = feetRowIn(source, rect)
@@ -248,6 +266,7 @@ func (c *Catalog) loadRegions(source fs.FS) error {
 			Finish:      item.Finish,
 			Bouncy:      item.Bouncy,
 			Climbable:   item.Climbable,
+			Ladder:      item.Ladder,
 			Hoop:        item.Hoop,
 			Critter:     item.Critter,
 			Sway:        item.Sway,
@@ -309,6 +328,35 @@ func surfaceRow(img image.Image, rect image.Rectangle) float64 {
 			}
 		}
 		if solid*10 >= (x1-x0)*6 {
+			return float64(y - rect.Min.Y)
+		}
+	}
+	return 0
+}
+
+const (
+	// climbTop is where feet go on a climbing wall, below its rounded top.
+	climbTop = 6.0
+	// rungSink plants feet a little into a rung's rounded top edge.
+	rungSink = 2.0
+)
+
+// topRungRow finds the first row of rect (from the top) where the middle
+// third, between a ladder's posts, is solid: the top rung. The posts and
+// their caps stick up above it.
+func topRungRow(img image.Image, rect image.Rectangle) float64 {
+	if img == nil {
+		return 0
+	}
+	x0, x1 := rect.Min.X+rect.Dx()/3, rect.Max.X-rect.Dx()/3
+	for y := rect.Min.Y; y < rect.Max.Y; y++ {
+		solid := 0
+		for x := x0; x < x1; x++ {
+			if _, _, _, a := img.At(x, y).RGBA(); a > 0x8000 {
+				solid++
+			}
+		}
+		if solid*10 >= (x1-x0)*9 {
 			return float64(y - rect.Min.Y)
 		}
 	}

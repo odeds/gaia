@@ -1144,13 +1144,13 @@
         {
           "asset_id": "circus/stripe-platform",
           "x": 4700,
-          "y": 485.0,
+          "y": 496.0,
           "scale": 1.6
         },
         {
           "asset_id": "circus/light-hoop",
           "x": 4759.8,
-          "y": 336.1,
+          "y": 347.1,
           "scale": 1.15
         },
         {
@@ -1552,7 +1552,7 @@
         {
           "asset_id": "circus/star",
           "x": 4791.4,
-          "y": 258.2,
+          "y": 269.2,
           "scale": 0.5
         },
         {

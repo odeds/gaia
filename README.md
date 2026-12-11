@@ -56,7 +56,8 @@ OFL, `assets/fonts/OFL.txt`).
 Individual level props are defined in `assets/regions.json` with an ID, display
 name, source atlas path, and pixel rectangle. Optional flags: `solid` (landable),
 `background` (scenery), `collectible`, `finish`, `bouncy` (trampoline, also
-landable), `climbable` (ladder; its top is landable), `hoop`, `critter` (drawn
+landable), `climbable` (ladder or climbing wall; its top is landable), `ladder`
+(a climbable with rungs: stood on at its top rung, climbed facing it), `hoop`, `critter` (drawn
 as a hopping bunny instead of a still prop) and `sway` (balloons and flags).
 A placement with `"parallax": 0.3` scrolls at 30% of camera speed and is
 scenery only (never solid). Add entries there to expose more placeable sprites
@@ -65,6 +66,14 @@ without changing the loader.
 Characters stand on what you see: the loader measures each solid sprite's
 walking surface (skipping grass tufts and glow above it, and the see-through
 margins beside it) and the feet of every animation frame, so nothing floats.
+Where a sprite's top is covered in opaque leaves and flowers the measurement
+cannot tell from the ground, set `"surface_y"` (source pixels from the
+sprite's top) to the walking line by hand.
+
+On ladders Gaia uses the `climb-ladder` animation (seen from behind, facing
+the ladder) when `assets/animations/gaia/climb-ladder/` exists, laid out like
+the other animations (`animation.json` with `"action": "climb-ladder"` and its
+frames). Until then she uses the side-on `climb`, which climbing walls keep.
 
 ## Checking the levels
 
