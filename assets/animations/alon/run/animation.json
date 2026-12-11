@@ -10,7 +10,10 @@
   "rows": 5,
   "source": "original AutoSprite v4",
   "source_original": "animations/alon/run/alon_run_original.png",
-  "notes": "Existing generated poses; original maintained byte-for-byte, normalized 256x256 frames also provided.",
+  "notes": [
+    "Existing generated poses; original maintained byte-for-byte, normalized 256x256 frames also provided.",
+    "Scaled down Alon so he is visibly smaller than Gaia; feet/baseline preserved."
+  ],
   "sheet": "animations/alon/run/alon_run_sheet.png",
   "frame_paths": [
     "animations/alon/run/frames/alon_run_00.png",

@@ -2,6 +2,7 @@
   "character": "alon",
   "action": "follow",
   "frame_count": 16,
+  "frame_rate": 30,
   "frame_size": [
     256,
     256
@@ -10,7 +11,10 @@
   "rows": 4,
   "source": "derived from Alon run frames",
   "source_original": null,
-  "notes": "Same visual run poses, resampled to a 16-frame follow loop; adjust movement speed in engine.",
+  "notes": [
+    "Same visual run poses, resampled to a 16-frame follow loop; adjust movement speed in engine.",
+    "Scaled down Alon so he is visibly smaller than Gaia; feet/baseline preserved."
+  ],
   "sheet": "animations/alon/follow/alon_follow_sheet.png",
   "frame_paths": [
     "animations/alon/follow/frames/alon_follow_00.png",

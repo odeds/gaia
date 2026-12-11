@@ -1,0 +1,11 @@
+{
+  "id": "doughnut",
+  "name": "Doughnut",
+  "width": 4096,
+  "height": 720,
+  "frames": [
+    {
+      "placements": []
+    }
+  ]
+}

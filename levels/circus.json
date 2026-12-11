@@ -1,0 +1,11 @@
+{
+  "id": "circus",
+  "name": "Circus",
+  "width": 4096,
+  "height": 720,
+  "frames": [
+    {
+      "placements": []
+    }
+  ]
+}

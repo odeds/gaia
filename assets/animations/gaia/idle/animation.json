@@ -2,6 +2,7 @@
   "character": "gaia",
   "action": "idle",
   "frame_count": 8,
+  "frame_rate": 10,
   "frame_size": [
     256,
     256

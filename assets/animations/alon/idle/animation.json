@@ -2,6 +2,7 @@
   "character": "alon",
   "action": "idle",
   "frame_count": 8,
+  "frame_rate": 10,
   "frame_size": [
     256,
     256
@@ -10,7 +11,10 @@
   "rows": 2,
   "source": "derived from Alon jump last-row standing poses",
   "source_original": null,
-  "notes": "Provisional 8-frame idle bob; extracted original standing frames, no dedicated facial blink animation.",
+  "notes": [
+    "Provisional 8-frame idle bob; extracted original standing frames, no dedicated facial blink animation.",
+    "Scaled down Alon so he is visibly smaller than Gaia; feet/baseline preserved."
+  ],
   "sheet": "animations/alon/idle/alon_idle_sheet.png",
   "frame_paths": [
     "animations/alon/idle/frames/alon_idle_00.png",

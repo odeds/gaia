@@ -1,0 +1,249 @@
+package assets
+
+import (
+	"embed"
+	"encoding/json"
+	"fmt"
+	"image"
+	_ "image/png"
+	"io/fs"
+	"path"
+	"sort"
+	"strings"
+
+	"github.com/hajimehoshi/ebiten/v2"
+)
+
+//go:embed animations circus doughnut regions.json
+var files embed.FS
+
+type Sprite struct {
+	ID         string
+	Name       string
+	Image      *ebiten.Image
+	Atlas      bool
+	Background bool
+	Solid      bool
+}
+
+type Animation struct {
+	Character string
+	Action    string
+	Frames    []*ebiten.Image
+	FrameRate int
+}
+
+type Catalog struct {
+	images     map[string]*ebiten.Image
+	sprites    map[string]Sprite
+	animations map[string]Animation
+}
+
+type animationManifest struct {
+	Character  string   `json:"character"`
+	Action     string   `json:"action"`
+	FrameCount int      `json:"frame_count"`
+	FramePaths []string `json:"frame_paths"`
+	FrameRate  int      `json:"frame_rate"`
+}
+
+type regionManifest struct {
+	Sprites []region `json:"sprites"`
+}
+
+type region struct {
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	Atlas      string `json:"atlas"`
+	X          int    `json:"x"`
+	Y          int    `json:"y"`
+	Width      int    `json:"width"`
+	Height     int    `json:"height"`
+	Background bool   `json:"background"`
+	Solid      bool   `json:"solid"`
+}
+
+func Load() (*Catalog, error) {
+	return LoadFrom(files)
+}
+
+func LoadFrom(source fs.FS) (*Catalog, error) {
+	catalog := &Catalog{
+		images:     make(map[string]*ebiten.Image),
+		sprites:    make(map[string]Sprite),
+		animations: make(map[string]Animation),
+	}
+
+	if err := fs.WalkDir(source, ".", func(filePath string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.IsDir() || path.Ext(filePath) != ".png" {
+			return nil
+		}
+		file, err := source.Open(filePath)
+		if err != nil {
+			return fmt.Errorf("open image %q: %w", filePath, err)
+		}
+		decoded, _, decodeErr := image.Decode(file)
+		closeErr := file.Close()
+		if decodeErr != nil {
+			return fmt.Errorf("decode image %q: %w", filePath, decodeErr)
+		}
+		if closeErr != nil {
+			return fmt.Errorf("close image %q: %w", filePath, closeErr)
+		}
+		catalog.images[strings.TrimSuffix(filePath, path.Ext(filePath))] = ebiten.NewImageFromImage(decoded)
+		return nil
+	}); err != nil {
+		return nil, fmt.Errorf("load image assets: %w", err)
+	}
+	if len(catalog.images) == 0 {
+		return nil, fmt.Errorf("no PNG images found in asset filesystem")
+	}
+
+	if err := catalog.loadAnimations(source); err != nil {
+		return nil, err
+	}
+	if err := catalog.loadRegions(source); err != nil {
+		return nil, err
+	}
+	return catalog, nil
+}
+
+func (c *Catalog) loadAnimations(source fs.FS) error {
+	return fs.WalkDir(source, "animations", func(filePath string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.IsDir() || path.Base(filePath) != "animation.json" {
+			return nil
+		}
+		data, err := fs.ReadFile(source, filePath)
+		if err != nil {
+			return fmt.Errorf("read animation manifest %q: %w", filePath, err)
+		}
+		var manifest animationManifest
+		if err := json.Unmarshal(data, &manifest); err != nil {
+			return fmt.Errorf("decode animation manifest %q: %w", filePath, err)
+		}
+		if manifest.Character == "" || manifest.Action == "" || manifest.FrameCount <= 0 ||
+			manifest.FrameCount != len(manifest.FramePaths) {
+			return fmt.Errorf("invalid animation manifest %q: character, action, and matching positive frame count are required", filePath)
+		}
+		key := animationKey(manifest.Character, manifest.Action)
+		if _, exists := c.animations[key]; exists {
+			return fmt.Errorf("duplicate animation %q in %q", key, filePath)
+		}
+		frames := make([]*ebiten.Image, 0, len(manifest.FramePaths))
+		for _, framePath := range manifest.FramePaths {
+			frame, exists := c.images[strings.TrimSuffix(framePath, path.Ext(framePath))]
+			if !exists {
+				return fmt.Errorf("animation %q references missing frame %q", key, framePath)
+			}
+			frames = append(frames, frame)
+		}
+		if manifest.FrameRate <= 0 {
+			manifest.FrameRate = 10
+		}
+		c.animations[key] = Animation{
+			Character: manifest.Character,
+			Action:    manifest.Action,
+			Frames:    frames,
+			FrameRate: manifest.FrameRate,
+		}
+		return nil
+	})
+}
+
+func (c *Catalog) loadRegions(source fs.FS) error {
+	data, err := fs.ReadFile(source, "regions.json")
+	if err != nil {
+		return fmt.Errorf("read atlas region manifest: %w", err)
+	}
+	var manifest regionManifest
+	if err := json.Unmarshal(data, &manifest); err != nil {
+		return fmt.Errorf("decode atlas region manifest: %w", err)
+	}
+
+	for _, filePath := range []string{
+		"circus/circus_carnival_platformer_sprite_sheet.png",
+		"circus/storybook_circus_carnival_asset_sheet.png",
+		"doughnut/candy_kingdom_side_scroller_asset_sheet.png",
+		"doughnut/glossy_doughnut_world_asset_atlas.png",
+	} {
+		atlas, exists := c.images[strings.TrimSuffix(filePath, path.Ext(filePath))]
+		if !exists {
+			return fmt.Errorf("missing atlas image %q", filePath)
+		}
+		id := "atlas/" + strings.TrimSuffix(filePath, path.Ext(filePath))
+		c.sprites[id] = Sprite{
+			ID:    id,
+			Name:  path.Base(strings.TrimSuffix(filePath, path.Ext(filePath))),
+			Image: atlas,
+			Atlas: true,
+		}
+	}
+
+	for _, item := range manifest.Sprites {
+		if item.ID == "" || item.Name == "" || item.Width <= 0 || item.Height <= 0 {
+			return fmt.Errorf("invalid atlas region %q: id, name, and positive dimensions are required", item.ID)
+		}
+		if _, exists := c.sprites[item.ID]; exists {
+			return fmt.Errorf("duplicate sprite ID %q in atlas region manifest", item.ID)
+		}
+		atlas, exists := c.images[strings.TrimSuffix(item.Atlas, path.Ext(item.Atlas))]
+		if !exists {
+			return fmt.Errorf("sprite %q references missing atlas %q", item.ID, item.Atlas)
+		}
+		bounds := atlas.Bounds()
+		rect := image.Rect(item.X, item.Y, item.X+item.Width, item.Y+item.Height)
+		if item.X < 0 || item.Y < 0 || !rect.In(bounds) {
+			return fmt.Errorf("sprite %q region %v exceeds atlas bounds %v", item.ID, rect, bounds)
+		}
+		cropped, ok := atlas.SubImage(rect).(*ebiten.Image)
+		if !ok {
+			return fmt.Errorf("sprite %q region could not be cropped", item.ID)
+		}
+		c.sprites[item.ID] = Sprite{
+			ID:         item.ID,
+			Name:       item.Name,
+			Image:      cropped,
+			Background: item.Background,
+			Solid:      item.Solid,
+		}
+	}
+	return nil
+}
+
+func (c *Catalog) Animation(character, action string) (Animation, bool) {
+	animation, ok := c.animations[animationKey(character, action)]
+	return animation, ok
+}
+
+func (c *Catalog) Sprite(id string) (Sprite, bool) {
+	sprite, ok := c.sprites[id]
+	return sprite, ok
+}
+
+func (c *Catalog) Sprites() []Sprite {
+	ids := make([]string, 0, len(c.sprites))
+	for id := range c.sprites {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	sprites := make([]Sprite, 0, len(ids))
+	for _, id := range ids {
+		sprites = append(sprites, c.sprites[id])
+	}
+	return sprites
+}
+
+func (c *Catalog) HasSprite(id string) bool {
+	_, ok := c.sprites[id]
+	return ok
+}
+
+func animationKey(character, action string) string {
+	return character + "/" + action
+}

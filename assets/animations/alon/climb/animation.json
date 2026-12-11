@@ -10,7 +10,10 @@
   "rows": 4,
   "source": "provisional montage from Alon jump",
   "source_original": null,
-  "notes": "PLACEHOLDER: arms-up jump poses used as climbing proxy. Replace with a real AutoSprite climbing cycle for production.",
+  "notes": [
+    "PLACEHOLDER: arms-up jump poses used as climbing proxy. Replace with a real AutoSprite climbing cycle for production.",
+    "Scaled down Alon so he is visibly smaller than Gaia; feet/baseline preserved."
+  ],
   "sheet": "animations/alon/climb/alon_climb_sheet.png",
   "frame_paths": [
     "animations/alon/climb/frames/alon_climb_00.png",
