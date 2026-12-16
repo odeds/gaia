@@ -22,6 +22,9 @@ const (
 	Bunny
 	Fanfare
 	Birthday
+	DoubleJump
+	Pop    // a firework or a combo
+	Whoosh // a running footstep is silent; this is the double jump's flip
 	soundCount
 )
 
@@ -57,6 +60,11 @@ func New() *Player {
 		f := 1500 + 2200*chirp
 		return 0.18 * math.Sin(2*math.Pi*f*t) * env(chirp, 0.003, 0.1)
 	})
+	p.sounds[DoubleJump] = render(0.22, func(t float64) float64 {
+		f := 620 + 1500*t
+		return 0.14 * (square(f*t) + 0.5*math.Sin(2*math.Pi*2*f*t)) * env(t, 0.004, 0.22)
+	})
+	p.sounds[Pop] = melody([]note{{84, 0.05}, {88, 0.05}, {91, 0.2}}, 0.22)
 	p.sounds[Hoop] = melody([]note{{72, 0.07}, {76, 0.07}, {79, 0.07}, {84, 0.3}}, 0.32)
 	p.sounds[Fanfare] = melody([]note{{67, 0.12}, {72, 0.12}, {76, 0.12}, {79, 0.22}, {76, 0.1}, {79, 0.5}}, 0.32)
 	// Happy Birthday (traditional melody, public domain), in 3/4 at ~110 bpm.

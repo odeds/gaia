@@ -34,8 +34,9 @@ func NewRenderer(catalog *assets.Catalog) *Renderer {
 
 // Draw paints the sky colour, then parallax layers (placements with a
 // Parallax factor, back to front in list order), then world-locked placements.
-// Placements whose index is in hidden (collected items) are skipped.
-func (r *Renderer) Draw(screen *ebiten.Image, frame level.Frame, view camera.Camera, hidden map[int]bool, decorate Decorator) {
+// Placements whose index is in hidden (collected items) are skipped; gliding
+// platforms are drawn where they are at clock (seconds into the level).
+func (r *Renderer) Draw(screen *ebiten.Image, frame level.Frame, view camera.Camera, clock float64, hidden map[int]bool, decorate Decorator) {
 	screen.Fill(color.RGBA{R: 137, G: 207, B: 235, A: 255})
 	screenW := float64(screen.Bounds().Dx())
 	for _, parallaxPass := range []bool{true, false} {
@@ -47,7 +48,8 @@ func (r *Renderer) Draw(screen *ebiten.Image, frame level.Frame, view camera.Cam
 			if !exists {
 				continue
 			}
-			x, y := view.WorldToScreen(placement.X, placement.Y)
+			dx, dy := placement.Offset(clock)
+			x, y := view.WorldToScreen(placement.X+dx, placement.Y+dy)
 			if placement.Parallax > 0 {
 				x = placement.X - view.X*placement.Parallax
 				y = placement.Y - view.Y*placement.Parallax

@@ -1,6 +1,7 @@
 package player
 
 import (
+	"math"
 	"testing"
 
 	"gaia.com/assets"
@@ -247,5 +248,93 @@ func TestClimbAnimationFacesLaddersAndWalls(t *testing.T) {
 		if !p.gaia.climbing || p.gaia.animation != c.want {
 			t.Errorf("%s: climbing=%v animation=%q, want %q", c.id, p.gaia.climbing, p.gaia.animation, c.want)
 		}
+	}
+}
+
+func TestDoubleJumpOncePerFlight(t *testing.T) {
+	p, err := New(loadCatalog(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	currentLevel := &level.Level{Width: 4000, Height: level.DefaultHeight}
+	frame := level.Frame{}
+	step := func(in Input) Events { return p.Update(1.0/60, in, currentLevel, frame) }
+	if e := step(Input{Jump: true}); !e.Jumped {
+		t.Fatal("first press should jump from the ground")
+	}
+	for i := 0; i < 10; i++ {
+		step(Input{})
+	}
+	e := step(Input{Jump: true})
+	if !e.DoubleJumped || p.gaia.vy > DoubleJumpVelocity+Gravity/60+1 || p.gaia.spin < 0 {
+		t.Fatalf("second press in the air: doubleJumped=%v vy=%v spin=%v", e.DoubleJumped, p.gaia.vy, p.gaia.spin)
+	}
+	step(Input{})
+	if e := step(Input{Jump: true}); e.DoubleJumped || e.Jumped {
+		t.Fatal("a third press in the same flight must not jump again")
+	}
+	for i := 0; i < 240 && !p.gaia.onGround; i++ {
+		step(Input{})
+	}
+	if !p.gaia.onGround || p.gaia.doubleUsed {
+		t.Fatalf("after landing: onGround=%v doubleUsed=%v", p.gaia.onGround, p.gaia.doubleUsed)
+	}
+}
+
+func TestRunPicksUpSpeedAndStops(t *testing.T) {
+	p, err := New(loadCatalog(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	currentLevel := &level.Level{Width: 4000, Height: level.DefaultHeight}
+	p.Update(1.0/60, Input{Right: true}, currentLevel, level.Frame{})
+	if p.gaia.vx <= 0 || p.gaia.vx >= gaiaMoveSpeed {
+		t.Fatalf("after one frame of running vx=%v, want between 0 and full speed", p.gaia.vx)
+	}
+	for i := 0; i < 20; i++ {
+		p.Update(1.0/60, Input{Right: true}, currentLevel, level.Frame{})
+	}
+	if p.gaia.vx != gaiaMoveSpeed {
+		t.Fatalf("vx=%v, want full speed %v", p.gaia.vx, gaiaMoveSpeed)
+	}
+	for i := 0; i < 20; i++ {
+		p.Update(1.0/60, Input{}, currentLevel, level.Frame{})
+	}
+	if p.gaia.vx != 0 {
+		t.Fatalf("vx=%v after letting go, want 0", p.gaia.vx)
+	}
+}
+
+func TestGlidingPlatformCarriesItsRider(t *testing.T) {
+	catalog := loadCatalog(t)
+	p := &Players{catalog: catalog}
+	sprite, _ := catalog.Sprite("circus/cloud-platform")
+	currentLevel := &level.Level{Width: 4000, Height: level.DefaultHeight}
+	frame := level.Frame{Placements: []level.Placement{
+		{AssetID: "circus/cloud-platform", X: 100, Y: 300, Scale: 1, MoveX: 200, MoveY: -60, MoveSeconds: 4},
+	}}
+	p.gaia = actor{x: 180, y: 250, vy: 100, spin: -1}
+	for i := 0; i < 60 && !p.gaia.onGround; i++ {
+		p.tick(1.0/60, frame)
+		p.updateVertical(&p.gaia, currentLevel, frame, 1.0/60, nil, true)
+	}
+	if !p.gaia.onGround || p.gaia.ride != 1 {
+		t.Fatalf("should land on the gliding cloud: onGround=%v ride=%v y=%v", p.gaia.onGround, p.gaia.ride, p.gaia.y)
+	}
+	startX := p.gaia.x
+	startOffset, _ := frame.Placements[0].Offset(p.clock)
+	for i := 0; i < 60; i++ {
+		p.tick(1.0/60, frame)
+		p.updateVertical(&p.gaia, currentLevel, frame, 1.0/60, nil, true)
+	}
+	if !p.gaia.onGround {
+		t.Fatal("rider fell off the gliding cloud")
+	}
+	endOffset, endY := frame.Placements[0].Offset(p.clock)
+	if got, want := p.gaia.x-startX, endOffset-startOffset; math.Abs(got-want) > 0.5 {
+		t.Fatalf("rider moved %v, platform moved %v", got, want)
+	}
+	if want := 300 + endY + sprite.SurfaceTop; math.Abs(p.gaia.y-want) > 1.01 {
+		t.Fatalf("rider y=%v, want on the cloud's top %v", p.gaia.y, want)
 	}
 }

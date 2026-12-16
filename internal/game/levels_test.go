@@ -12,9 +12,12 @@ import (
 
 type surface struct {
 	x0, x1, top float64
-	bouncy      bool
-	ladder      bool
-	bottom      float64 // ladders: where the climb starts
+	// high is the highest a gliding platform's top gets (top is its lowest);
+	// for a still one it equals top.
+	high   float64
+	bouncy bool
+	ladder bool
+	bottom float64 // ladders: where the climb starts
 }
 
 func loadLevels(t *testing.T) (*assets.Catalog, *level.Manager) {
@@ -58,7 +61,7 @@ func TestLevelsAreCompletable(t *testing.T) {
 		}
 
 		// Surfaces Gaia can stand on, found by walking out from the floor.
-		surfaces := []surface{{x0: 0, x1: float64(lvl.Width), top: floor}}
+		surfaces := []surface{{x0: 0, x1: float64(lvl.Width), top: floor, high: floor}}
 		bunnies := 0
 		for _, p := range placements {
 			s, _ := catalog.Sprite(p.AssetID)
@@ -72,8 +75,14 @@ func TestLevelsAreCompletable(t *testing.T) {
 			r := progress.PlacementRect(p, i)
 			top := r.Y0 + s.SurfaceTop*p.Scale
 			x0, x1 := r.X0+s.SurfaceLeft*p.Scale, r.X0+s.SurfaceRight*p.Scale
+			high := top
+			if p.Moves() {
+				// Wait for it: it can be boarded anywhere along its path.
+				x0, x1 = x0+math.Min(0, p.MoveX), x1+math.Max(0, p.MoveX)
+				top, high = top+math.Max(0, p.MoveY), top+math.Min(0, p.MoveY)
+			}
 			if top < floor-1 {
-				surfaces = append(surfaces, surface{x0: x0, x1: x1, top: top, bouncy: s.Bouncy, ladder: s.Climbable, bottom: r.Y1})
+				surfaces = append(surfaces, surface{x0: x0, x1: x1, top: top, high: high, bouncy: s.Bouncy, ladder: s.Climbable, bottom: r.Y1})
 			}
 		}
 		reachable := map[int]bool{0: true}
@@ -90,7 +99,7 @@ func TestLevelsAreCompletable(t *testing.T) {
 					gap := math.Max(a.x0-b.x1, b.x0-a.x1)
 					up, across := reach(b)
 					climb := a.ladder && gap < 0 && a.bottom >= b.top-up && a.bottom <= b.top+40
-					if climb || gap <= across && b.top-a.top <= up {
+					if climb || gap <= across && b.high-a.top <= up {
 						reachable[i], changed = true, true
 						break
 					}
@@ -118,7 +127,7 @@ func TestLevelsAreCompletable(t *testing.T) {
 			ok := false
 			for k, s := range surfaces {
 				up, _ := reach(s)
-				if reachable[k] && r.X1 > s.x0-20 && r.X0 < s.x1+20 && r.Y0 < s.top && r.Y1 > s.top-player.BodyHeight-up {
+				if reachable[k] && r.X1 > s.x0-20 && r.X0 < s.x1+20 && r.Y0 < s.top && r.Y1 > s.high-player.BodyHeight-up {
 					ok = true
 					break
 				}
@@ -133,15 +142,24 @@ func TestLevelsAreCompletable(t *testing.T) {
 		if finishes != 1 {
 			t.Errorf("%s has %d finish props, want exactly 1", id, finishes)
 		}
-		if collectibles < 40 {
-			t.Errorf("%s has only %d collectibles, want at least 40", id, collectibles)
+		if collectibles < 90 {
+			t.Errorf("%s has only %d collectibles, want at least 90", id, collectibles)
 		}
-		if bunnies < 6 {
-			t.Errorf("%s has only %d bunnies, want at least 6", id, bunnies)
+		if bunnies < 10 {
+			t.Errorf("%s has only %d bunnies, want at least 10", id, bunnies)
 		}
-		if lvl.Width < 10000 {
-			t.Errorf("%s is %d px wide, want a long level (at least 10000)", id, lvl.Width)
+		if lvl.Width < 17000 {
+			t.Errorf("%s is %d px wide, want a long level (at least 17000)", id, lvl.Width)
 		}
-		t.Logf("%s: %d px, %d surfaces, %d collectibles, %d bunnies", id, lvl.Width, len(surfaces), collectibles, bunnies)
+		gliders := 0
+		for _, p := range placements {
+			if p.Moves() {
+				gliders++
+			}
+		}
+		if gliders < 3 {
+			t.Errorf("%s has %d gliding platforms, want at least 3", id, gliders)
+		}
+		t.Logf("%s: %d px, %d surfaces, %d collectibles, %d bunnies, %d gliders", id, lvl.Width, len(surfaces), collectibles, bunnies, gliders)
 	}
 }

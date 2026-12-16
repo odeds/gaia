@@ -14,7 +14,7 @@ make run
 ## Controls
 
 - Move Gaia with the left/right arrow keys or `A`/`D`; jump with `Space`, `W`,
-  or the up arrow.
+  or the up arrow. Press jump again in mid-air for a double jump (with a flip).
 - Climb ladders and climbing walls with the up/down arrows (or `W`/`S`); jump
   or walk sideways to let go.
 - `F` toggles fullscreen, `M` mutes the sounds. The window can be resized; the
@@ -39,12 +39,19 @@ Things to play with:
 - **Bunnies** hop around and get excited when Gaia comes near. Touch one and
   it becomes a friend that hops along behind Gaia and Alon, across both
   levels; the bunny counter shows how many friends she made.
-- **Trampolines and spring pads** launch Gaia (and Alon) high into the clouds.
+- The bar along the top shows how far it is to the finish. The finish screen
+  shows how many of the level's treats were collected, with fireworks.
+- **Trampolines and spring pads** launch Gaia (and Alon) high into the clouds,
+  trailing glitter.
+- **Gliding platforms** drift back and forth or rise and sink like lifts; stand
+  on one and it carries you to the treats along its path.
+- **Double jump**: a second jump in mid-air, with a flip (Alon copies it).
+  Every level can still be finished with single jumps.
 - **Hoops** (the circus light ring, the donut sign) spin and sparkle when Gaia
   jumps through them, worth 3 bonus stars the first time.
 - **Ladders and climbing walls** lead up to treat balconies.
 - Treats bob and twinkle, chime on pickup (quick pickups climb the scale) and
-  fly into the counter. Alon copies Gaia's jumps and leaps up to her when she
+  fly into the counter; every 5 in a quick row is cheered. Alon copies Gaia's jumps and leaps up to her when she
   is somewhere he cannot walk to.
 
 Sound effects are synthesized in code (`internal/sfx`); there are no audio
@@ -60,7 +67,10 @@ landable), `climbable` (ladder or climbing wall; its top is landable), `ladder`
 (a climbable with rungs: stood on at its top rung, climbed facing it), `hoop`, `critter` (drawn
 as a hopping bunny instead of a still prop) and `sway` (balloons and flags).
 A placement with `"parallax": 0.3` scrolls at 30% of camera speed and is
-scenery only (never solid). Add entries there to expose more placeable sprites
+scenery only (never solid). A solid placement with `"move_seconds": 4` glides
+from its position by `"move_x"`/`"move_y"` pixels and back every 4 seconds,
+easing at both ends; whoever stands on it rides along. Keep treats, hoops and
+bunnies off gliding platforms (put treats along their path instead). Add entries there to expose more placeable sprites
 without changing the loader.
 
 Characters stand on what you see: the loader measures each solid sprite's

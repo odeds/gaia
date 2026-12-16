@@ -5,6 +5,7 @@ import (
 	"image/color"
 	"log"
 	"math"
+	"math/rand"
 	"strconv"
 
 	"gaia.com/assets"
@@ -31,11 +32,18 @@ const (
 	hintSeconds        = 7.0
 	celebrationSeconds = 6.0 // after this the next level loads (or replay is offered)
 	comboWindow        = 0.9 // pickups closer together than this climb the scale
+	comboEvery         = 5   // every this many quick pickups in a row is cheered
+	fireworkSeconds    = 0.35
 )
 
 var levelTitles = map[string]string{
 	level.CircusID:   "קרקס",
-	level.DoughnutID: "סופגניות",
+	level.DoughnutID: "דונאט",
+}
+
+var levelNumbers = map[string]string{
+	level.CircusID:   "שלב 1",
+	level.DoughnutID: "שלב 2",
 }
 
 var (
@@ -66,6 +74,10 @@ type Game struct {
 	sinceCollect float64
 	starPop      float64
 	bunnyPop     float64
+	trailIn      float64
+	fireworkIn   float64
+	treats       int // collectibles in the current level
+	gaiaIcon     *ebiten.Image
 	input        func() player.Input // keyboard; the screenshot tool scripts it
 }
 
@@ -108,6 +120,9 @@ func NewGame() (*Game, error) {
 		height:   screenHeight,
 		input:    readInput,
 	}
+	if idle, ok := catalog.Animation("gaia", "idle"); ok && len(idle.Frames) > 0 {
+		game.gaiaIcon = idle.Frames[0]
+	}
 	if err := game.startLevel(level.CircusID, false); err != nil {
 		return nil, err
 	}
@@ -137,6 +152,12 @@ func (g *Game) startLevel(id string, keepParade bool) error {
 	g.world.Reset(g.levels.CurrentFrame(), gx, gy, keepParade, g.groundFunc())
 	g.levelSeconds = 0
 	g.celebrating = false
+	g.treats = 0
+	for _, p := range g.levels.CurrentFrame().Placements {
+		if info, ok := g.spriteInfo(p.AssetID); ok && info.Collectible && p.Parallax == 0 {
+			g.treats++
+		}
+	}
 	g.confetti.Clear()
 	g.fx.Clear()
 	g.camera = camera.Camera{}
@@ -196,6 +217,13 @@ func (g *Game) Update() error {
 		g.world.Update(delta, gx, gy, false, frame, g.groundFunc())
 		g.confetti.Update(delta, g.width, g.height)
 		g.celebrateFor += delta
+		g.fireworkIn -= delta
+		if g.fireworkIn <= 0 && g.celebrateFor > 0.4 {
+			g.fireworkIn = fireworkSeconds
+			x, y := g.camera.ScreenToWorld(160+rand.Float64()*float64(g.width-320), 110+rand.Float64()*240)
+			g.fx.Firework(x, y)
+			g.sfx.Play(sfx.Pop)
+		}
 		g.followCamera(delta)
 		return g.advanceAfterCelebration()
 	}
@@ -203,6 +231,14 @@ func (g *Game) Update() error {
 	events := g.players.Update(delta, g.input(), current, frame)
 	g.playerEffects(events)
 	gx, gy := g.players.GaiaFeet()
+	// Glitter in her wake while she soars up from a spring or a double jump.
+	if _, vy := g.players.GaiaVelocity(); g.players.GaiaAirborne() && vy < -450 {
+		g.trailIn -= delta
+		if g.trailIn <= 0 {
+			g.trailIn = 0.03
+			g.fx.Trail(gx, gy-player.BodyHeight/2)
+		}
+	}
 	for _, e := range g.world.Update(delta, gx, gy, g.players.GaiaAirborne(), frame, g.groundFunc()) {
 		g.worldEffect(e)
 	}
@@ -232,14 +268,29 @@ func (g *Game) playerEffects(e player.Events) {
 		g.fx.Dust(gx, gy, 4)
 		g.sfx.Play(sfx.Jump)
 	}
+	if e.DoubleJumped {
+		gx, gy := g.players.GaiaFeet()
+		g.fx.Ring(gx, gy-10, 60, white)
+		g.fx.Sparkles(gx, gy, 8, 200)
+		g.sfx.Play(sfx.DoubleJump)
+	}
+	if e.Stepped {
+		gx, gy := g.players.GaiaFeet()
+		g.fx.Dust(gx, gy, 2)
+	}
 	if e.Landed {
-		g.fx.Dust(e.LandX, e.LandY, 6)
+		g.fx.Dust(e.LandX, e.LandY, 6+int(e.LandSpeed/150))
 		g.sfx.Play(sfx.Land)
+		if e.LandSpeed > 950 {
+			g.fx.Shake(min(7, e.LandSpeed/180))
+		}
 	}
 	for _, b := range e.Bounces {
 		g.world.Bounced(b.Index)
-		g.fx.Sparkles(b.X, b.Y, 10, 260)
+		g.fx.Sparkles(b.X, b.Y, 14, 300)
 		if b.Gaia {
+			g.fx.Ring(b.X, b.Y, 90, gold)
+			g.fx.Shake(4)
 			g.sfx.Play(sfx.Boing)
 		}
 	}
@@ -273,6 +324,7 @@ func (g *Game) collected(p level.Placement) {
 	g.sinceCollect = 0
 	g.sfx.Collect(g.combo)
 	g.combo++
+	cheer := g.combo%comboEvery == 0
 	sprite, ok := g.catalog.Sprite(p.AssetID)
 	if !ok {
 		return
@@ -281,7 +333,13 @@ func (g *Game) collected(p level.Placement) {
 	cx := p.X + float64(b.Dx())*p.Scale/2
 	cy := p.Y + float64(b.Dy())*p.Scale/2
 	g.fx.Sparkles(cx, cy, 12, 240)
+	g.fx.Ring(cx, cy, 46, gold)
 	g.fx.Popup(cx, cy-30, "+1", false, white, 36)
+	if cheer {
+		g.fx.Popup(cx, cy-90, "רצף של "+strconv.Itoa(g.combo)+"!", true, pink, 44)
+		g.fx.Sparkles(cx, cy, 20, 380)
+		g.sfx.Play(sfx.Pop)
+	}
 	sx, sy := g.camera.WorldToScreen(cx, cy)
 	g.fx.Fly(sprite.Image, sx, sy, 54, 46, p.Scale)
 }
@@ -289,6 +347,7 @@ func (g *Game) collected(p level.Placement) {
 func (g *Game) finish() {
 	g.celebrating = true
 	g.celebrateFor = 0
+	g.fireworkIn = 0
 	g.confetti.Burst(g.width, 160)
 	g.world.Celebrate()
 	gx, gy := g.players.GaiaFeet()
@@ -327,10 +386,14 @@ func (g *Game) followCamera(dt float64) {
 func (g *Game) Draw(screen *ebiten.Image) {
 	current := g.levels.Current()
 	frame := g.levels.CurrentFrame()
-	g.renderer.Draw(screen, frame, g.camera, g.progress.Hidden(g.levels.CurrentID()), g.world.Decorate)
-	g.world.Draw(screen, g.camera)
-	g.players.Draw(screen, g.camera, current, frame)
-	g.fx.Draw(screen, g.camera, g.drawText)
+	view := g.camera
+	sx, sy := g.fx.ShakeOffset()
+	view.X += sx
+	view.Y += sy
+	g.renderer.Draw(screen, frame, view, g.players.Clock(), g.progress.Hidden(g.levels.CurrentID()), g.world.Decorate)
+	g.world.Draw(screen, view)
+	g.players.Draw(screen, view, current, frame)
+	g.fx.Draw(screen, view, g.drawText)
 	g.drawOverlay(screen)
 }
 
@@ -348,17 +411,26 @@ func (g *Game) drawOverlay(screen *ebiten.Image) {
 		{Icon: g.world.BunnyImage(), Value: strconv.Itoa(g.world.Friends()), Pop: g.bunnyPop},
 	})
 	cx := float64(g.width) / 2
+	if !g.celebrating {
+		g.drawJourney(screen)
+	}
 	if g.levelSeconds < titleSeconds && !g.celebrating {
 		t := g.levelSeconds
-		g.hud.Text(screen, levelTitles[g.levels.CurrentID()], cx, 150, hud.Style{
+		alpha := min(1, (titleSeconds-t)/0.5)
+		g.hud.Text(screen, levelTitles[g.levels.CurrentID()], cx, 160, hud.Style{
 			Size: 110, Fill: gold, RTL: true,
-			Scale: backOut(min(1, t/0.6)),
-			Alpha: min(1, (titleSeconds-t)/0.5),
+			Scale: backOut(min(1, t/0.6)) * (1 + 0.02*math.Sin(t*6)),
+			Alpha: alpha,
 		})
+		if t > 0.3 {
+			g.hud.Text(screen, levelNumbers[g.levels.CurrentID()], cx, 245, hud.Style{
+				Size: 44, Fill: white, RTL: true, Scale: backOut(min(1, (t-0.3)/0.5)), Alpha: alpha,
+			})
+		}
 	}
 	if g.levelSeconds < hintSeconds && !g.celebrating && g.levels.CurrentID() == level.CircusID && g.progress.Stars == 0 {
 		alpha := min(1, (hintSeconds-g.levelSeconds)/0.8, g.levelSeconds/0.8)
-		g.hud.Text(screen, "חיצים – ללכת   ·   רווח – לקפוץ   ·   למעלה – לטפס בסולם", cx, float64(g.height)-46,
+		g.hud.Text(screen, "חיצים – ללכת   ·   רווח – לקפוץ (פעמיים – קפיצה כפולה!)   ·   למעלה – לטפס", cx, float64(g.height)-46,
 			hud.Style{Size: 30, Fill: white, RTL: true, Alpha: alpha})
 	}
 	if g.celebrating {
@@ -373,12 +445,43 @@ func (g *Game) drawOverlay(screen *ebiten.Image) {
 			Size: 104, Fill: gold, RTL: true,
 			Scale: backOut(min(1, t/0.6)) * (1 + 0.03*math.Sin(t*4)),
 		})
+		if t > 1 {
+			got := len(g.progress.Hidden(g.levels.CurrentID()))
+			tally := "אספת " + strconv.Itoa(got) + " מתוך " + strconv.Itoa(g.treats) + " ממתקים"
+			if got >= g.treats {
+				tally = "אספת את כל הממתקים!"
+			}
+			g.hud.Text(screen, tally, cx, float64(g.height)/2+40, hud.Style{
+				Size: 46, Fill: pink, RTL: true, Scale: backOut(min(1, (t-1)/0.5)),
+			})
+		}
 		if final && t > 2 {
-			g.hud.Text(screen, "רווח – משחקים שוב", cx, float64(g.height)/2+50, hud.Style{
+			g.hud.Text(screen, "רווח – משחקים שוב", cx, float64(g.height)/2+115, hud.Style{
 				Size: 40, Fill: white, RTL: true, Alpha: min(1, (t-2)/0.5),
 			})
 		}
 	}
+}
+
+// drawJourney draws the progress bar toward the level's finish prop.
+func (g *Game) drawJourney(screen *ebiten.Image) {
+	var finish *ebiten.Image
+	finishX := float64(g.levels.Current().Width)
+	for _, p := range g.levels.CurrentFrame().Placements {
+		if sprite, ok := g.catalog.Sprite(p.AssetID); ok && sprite.Finish && p.Parallax == 0 {
+			finish = sprite.Image
+			finishX = p.X + float64(sprite.Image.Bounds().Dx())*p.Scale/2
+			break
+		}
+	}
+	gx, _ := g.players.GaiaFeet()
+	const startX = 220.0
+	fraction := (gx - startX) / max(1, finishX-startX)
+	pulse := 0.0
+	if fraction > 0.85 {
+		pulse = 0.5 + 0.5*math.Sin(g.levelSeconds*8)
+	}
+	g.hud.DrawProgress(screen, fraction, g.gaiaIcon, finish, pulse)
 }
 
 // backOut overshoots a little then settles: a playful pop-in.

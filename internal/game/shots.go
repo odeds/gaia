@@ -24,6 +24,8 @@ type Shot struct {
 	// HoldFrom delays holding Up/Down until this update (0: from the start).
 	HoldFrom int
 	JumpAt   int // press jump on this update (0: never)
+	// JumpAgainAt presses jump a second time (the double jump).
+	JumpAgainAt int
 }
 
 type shooter struct {
@@ -46,7 +48,7 @@ func (s *shooter) Update() error {
 		s.players.Teleport(shot.X, 200)
 		tick := &s.tick
 		s.input = func() player.Input {
-			return player.Input{Right: shot.Right, Up: shot.Up && *tick >= shot.HoldFrom, Down: shot.Down && *tick >= shot.HoldFrom, Jump: shot.JumpAt > 0 && *tick == shot.JumpAt}
+			return player.Input{Right: shot.Right, Up: shot.Up && *tick >= shot.HoldFrom, Down: shot.Down && *tick >= shot.HoldFrom, Jump: shot.JumpAt > 0 && *tick == shot.JumpAt || shot.JumpAgainAt > 0 && *tick == shot.JumpAgainAt}
 		}
 	}
 	s.tick++

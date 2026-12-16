@@ -159,6 +159,33 @@ func (h *HUD) DrawCounters(screen *ebiten.Image, counters []Counter) {
 	}
 }
 
+// DrawProgress draws the journey bar along the top: the finish at the far
+// end (pulsing as she nears it) and a little Gaia sliding along as she goes.
+func (h *HUD) DrawProgress(screen *ebiten.Image, fraction float64, gaia, finish *ebiten.Image, pulse float64) {
+	const w, y = 440.0, 34.0
+	x0 := h.ScreenWidth/2 - w/2
+	fraction = min(max(fraction, 0), 1)
+	RoundRect(screen, float32(x0-8), float32(y-13), float32(w+16), 26, 13, color.RGBA{70, 24, 84, 170})
+	RoundRect(screen, float32(x0), float32(y-6), float32(w), 12, 6, color.RGBA{255, 255, 255, 70})
+	if fraction > 0.02 {
+		RoundRect(screen, float32(x0), float32(y-6), float32(w*fraction), 12, 6, color.RGBA{255, 214, 90, 255})
+	}
+	drawIcon := func(img *ebiten.Image, cx, cy, size float64) {
+		if img == nil {
+			return
+		}
+		b := img.Bounds()
+		sc := size / float64(max(b.Dx(), b.Dy()))
+		o := &ebiten.DrawImageOptions{Filter: ebiten.FilterLinear}
+		o.GeoM.Translate(-float64(b.Dx())/2, -float64(b.Dy())/2)
+		o.GeoM.Scale(sc, sc)
+		o.GeoM.Translate(cx, cy)
+		screen.DrawImage(img, o)
+	}
+	drawIcon(finish, x0+w+30, y, 58*(1+0.06*pulse))
+	drawIcon(gaia, x0+w*fraction, y-8, 64)
+}
+
 type confetto struct {
 	x, y, vx, vy, spin, size float64
 	tint                     color.RGBA

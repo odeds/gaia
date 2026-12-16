@@ -1,7 +1,7 @@
 {
   "id": "doughnut",
   "name": "Doughnut",
-  "width": 11500,
+  "width": 18100,
   "height": 720,
   "frames": [
     {
@@ -73,6 +73,27 @@
           "asset_id": "doughnut/cloud-pink",
           "x": 2300,
           "y": 130,
+          "scale": 1.3,
+          "parallax": 0.15
+        },
+        {
+          "asset_id": "doughnut/candy-kingdom-panorama",
+          "x": 5752.0,
+          "y": 150,
+          "scale": 4.0,
+          "parallax": 0.38
+        },
+        {
+          "asset_id": "doughnut/frosting-hills",
+          "x": 10112.0,
+          "y": 310,
+          "scale": 4.0,
+          "parallax": 0.62
+        },
+        {
+          "asset_id": "doughnut/cloud-pink",
+          "x": 4100,
+          "y": 80,
           "scale": 1.3,
           "parallax": 0.15
         },
@@ -281,6 +302,126 @@
           "scale": 1.0
         },
         {
+          "asset_id": "doughnut/bunting",
+          "x": 11560,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/string-lights",
+          "x": 11900,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/bunting",
+          "x": 12240,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/string-lights",
+          "x": 12580,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/bunting",
+          "x": 12920,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/string-lights",
+          "x": 13260,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/bunting",
+          "x": 13600,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/string-lights",
+          "x": 13940,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/bunting",
+          "x": 14280,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/string-lights",
+          "x": 14620,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/bunting",
+          "x": 14960,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/string-lights",
+          "x": 15300,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/bunting",
+          "x": 15640,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/string-lights",
+          "x": 15980,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/bunting",
+          "x": 16320,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/string-lights",
+          "x": 16660,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/bunting",
+          "x": 17000,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/string-lights",
+          "x": 17340,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/bunting",
+          "x": 17680,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/string-lights",
+          "x": 18020,
+          "y": 10,
+          "scale": 1.0
+        },
+        {
           "asset_id": "doughnut/signpost",
           "x": 70.5,
           "y": 468.0,
@@ -330,15 +471,21 @@
         },
         {
           "asset_id": "doughnut/balloon-arch-gifts",
-          "x": 10275.2,
+          "x": 16875.2,
           "y": 408.4,
           "scale": 1.3
         },
         {
           "asset_id": "circus/birthday-cake",
-          "x": 11063.1,
+          "x": 17663.1,
           "y": 449.8,
           "scale": 1.1
+        },
+        {
+          "asset_id": "doughnut/donut-house",
+          "x": 11770,
+          "y": 427.0,
+          "scale": 1.0
         },
         {
           "asset_id": "doughnut/waffle-block",
@@ -1043,6 +1190,402 @@
           "scale": 1.0
         },
         {
+          "asset_id": "doughnut/waffle-block",
+          "x": 11680,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 11780,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 11880,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 11980,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 12080,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 12180,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 12280,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 12380,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 12480,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 12580,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 12680,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 12780,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 12880,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 12980,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 13080,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 13180,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 13280,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 13380,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 13480,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 13580,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 13680,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 13780,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 13880,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 13980,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 14080,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 14180,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 14280,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 14380,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 14480,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 14580,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 14680,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 14780,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 14880,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 14980,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 15080,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 15180,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 15280,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 15380,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 15480,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 15580,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 15680,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 15780,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 15880,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 15980,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 16080,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 16180,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 16280,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 16380,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 16480,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 16580,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 16680,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 16780,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 16880,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 16980,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 17080,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 17180,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 17280,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 17380,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 17480,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 17580,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 17680,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 17780,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 17880,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 17980,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 18080,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 18180,
+          "y": 655,
+          "scale": 1.0
+        },
+        {
           "asset_id": "doughnut/platform-pink-long",
           "x": -20,
           "y": 600,
@@ -1325,6 +1868,162 @@
           "scale": 1.0
         },
         {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 11965,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 12220,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 12475,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 12730,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 12985,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 13240,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 13495,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 13750,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 14005,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 14260,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 14515,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 14770,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 15025,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 15280,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 15535,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 15790,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 16045,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 16300,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 16555,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 16810,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 17065,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 17320,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 17575,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 17830,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 18085,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/platform-pink-long",
+          "x": 18340,
+          "y": 600,
+          "scale": 1.0
+        },
+        {
           "asset_id": "doughnut/star-platform-small",
           "x": 880,
           "y": 515.0,
@@ -1464,55 +2163,55 @@
         },
         {
           "asset_id": "doughnut/spring-pad-wide",
-          "x": 8450,
+          "x": 15050,
           "y": 531.0,
           "scale": 1.0
         },
         {
           "asset_id": "doughnut/star-platform-wide",
-          "x": 8680,
+          "x": 15280,
           "y": 300.0,
           "scale": 1.2
         },
         {
           "asset_id": "doughnut/donut-sign",
-          "x": 8744.0,
+          "x": 15344.0,
           "y": 177.0,
           "scale": 1.0
         },
         {
           "asset_id": "doughnut/cloud-blue",
-          "x": 8984.0,
+          "x": 15584.0,
           "y": 372.2,
           "scale": 1.3
         },
         {
           "asset_id": "doughnut/spring-pad",
-          "x": 9250,
+          "x": 15850,
           "y": 526.0,
           "scale": 1.0
         },
         {
           "asset_id": "doughnut/spring-pad-small",
-          "x": 9550,
+          "x": 16150,
           "y": 534.0,
           "scale": 1.0
         },
         {
           "asset_id": "doughnut/glow-platform",
-          "x": 9750,
+          "x": 16350,
           "y": 258.8,
           "scale": 1.2
         },
         {
           "asset_id": "doughnut/star-platform-small",
-          "x": 9980,
+          "x": 16580,
           "y": 400.0,
           "scale": 1.0
         },
         {
           "asset_id": "doughnut/birthday-cake",
-          "x": 10816.0,
+          "x": 17416.0,
           "y": 408.5,
           "scale": 1.9
         },
@@ -1554,19 +2253,19 @@
         },
         {
           "asset_id": "doughnut/gift-yellow",
-          "x": 10578.0,
+          "x": 17178.0,
           "y": 529.2,
           "scale": 0.8
         },
         {
           "asset_id": "doughnut/gift-pink",
-          "x": 11216.5,
+          "x": 17816.5,
           "y": 535.0,
           "scale": 1.0
         },
         {
           "asset_id": "doughnut/balloons",
-          "x": 11324.0,
+          "x": 17924.0,
           "y": 492.0,
           "scale": 1.0
         },
@@ -1848,91 +2547,91 @@
         },
         {
           "asset_id": "doughnut/gem",
-          "x": 8445.6,
+          "x": 15045.6,
           "y": 277.9,
           "scale": 0.9
         },
         {
           "asset_id": "doughnut/gem",
-          "x": 8485.6,
+          "x": 15085.6,
           "y": 197.9,
           "scale": 0.9
         },
         {
           "asset_id": "doughnut/gem",
-          "x": 8525.6,
+          "x": 15125.6,
           "y": 277.9,
           "scale": 0.9
         },
         {
           "asset_id": "doughnut/donut-sparkle",
-          "x": 9026.9,
+          "x": 15626.9,
           "y": 279.1,
           "scale": 0.6
         },
         {
           "asset_id": "doughnut/star",
-          "x": 9280.1,
+          "x": 15880.1,
           "y": 398.4,
           "scale": 0.9
         },
         {
           "asset_id": "doughnut/star",
-          "x": 9280.1,
+          "x": 15880.1,
           "y": 318.4,
           "scale": 0.9
         },
         {
           "asset_id": "doughnut/star",
-          "x": 9280.1,
+          "x": 15880.1,
           "y": 238.4,
           "scale": 0.9
         },
         {
           "asset_id": "doughnut/star",
-          "x": 9568.1,
+          "x": 16168.1,
           "y": 398.4,
           "scale": 0.9
         },
         {
           "asset_id": "doughnut/star",
-          "x": 9568.1,
+          "x": 16168.1,
           "y": 318.4,
           "scale": 0.9
         },
         {
           "asset_id": "doughnut/star",
-          "x": 9568.1,
+          "x": 16168.1,
           "y": 238.4,
           "scale": 0.9
         },
         {
           "asset_id": "doughnut/cookies",
-          "x": 10007.2,
+          "x": 16607.2,
           "y": 315.5,
           "scale": 0.6
         },
         {
           "asset_id": "doughnut/heart",
-          "x": 10177.5,
+          "x": 16777.5,
           "y": 520.2,
           "scale": 0.9
         },
         {
           "asset_id": "doughnut/heart",
-          "x": 10277.5,
+          "x": 16877.5,
           "y": 450.9,
           "scale": 0.9
         },
         {
           "asset_id": "doughnut/heart",
-          "x": 10377.5,
+          "x": 16977.5,
           "y": 450.9,
           "scale": 0.9
         },
         {
           "asset_id": "doughnut/heart",
-          "x": 10477.5,
+          "x": 17077.5,
           "y": 520.2,
           "scale": 0.9
         },
@@ -1980,15 +2679,563 @@
         },
         {
           "asset_id": "circus/bunny",
-          "x": 9813.0,
+          "x": 16413.0,
           "y": 205.4,
           "scale": 0.6
         },
         {
           "asset_id": "circus/bunny",
-          "x": 10654.8,
+          "x": 17254.8,
           "y": 545.4,
           "scale": 0.6
+        },
+        {
+          "asset_id": "doughnut/waffle-block",
+          "x": 8500,
+          "y": 520.0,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/heart",
+          "x": 8467.5,
+          "y": 420.2,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/heart",
+          "x": 8527.5,
+          "y": 370.2,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/heart",
+          "x": 8587.5,
+          "y": 420.2,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star-platform-small",
+          "x": 8680,
+          "y": 420.0,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/star-platform-mid",
+          "x": 8890,
+          "y": 319.0,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/gem",
+          "x": 8660.6,
+          "y": 327.9,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/gem",
+          "x": 8720.6,
+          "y": 287.9,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/gem",
+          "x": 8780.6,
+          "y": 327.9,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/donut-sparkle",
+          "x": 8926.9,
+          "y": 149.1,
+          "scale": 0.6
+        },
+        {
+          "asset_id": "circus/bunny",
+          "x": 8933.8,
+          "y": 254.4,
+          "scale": 0.6
+        },
+        {
+          "asset_id": "doughnut/flowers",
+          "x": 8390,
+          "y": 527.2,
+          "scale": 0.8
+        },
+        {
+          "asset_id": "doughnut/gift-purple",
+          "x": 9110,
+          "y": 540.8,
+          "scale": 0.8
+        },
+        {
+          "asset_id": "doughnut/glow-platform",
+          "x": 9250,
+          "y": 484.0,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/glow-platform",
+          "x": 9500,
+          "y": 419.0,
+          "scale": 1.0,
+          "move_x": 380,
+          "move_seconds": 4.6
+        },
+        {
+          "asset_id": "doughnut/heart",
+          "x": 9587.5,
+          "y": 320.2,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/heart",
+          "x": 9677.5,
+          "y": 320.2,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/heart",
+          "x": 9767.5,
+          "y": 320.2,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/heart",
+          "x": 9857.5,
+          "y": 320.2,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/heart",
+          "x": 9947.5,
+          "y": 320.2,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star-platform-mid",
+          "x": 10150,
+          "y": 329.0,
+          "scale": 1.0,
+          "move_y": -150,
+          "move_seconds": 4.0
+        },
+        {
+          "asset_id": "doughnut/donut-sparkle",
+          "x": 10186.9,
+          "y": 79.1,
+          "scale": 0.6
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 10136.1,
+          "y": 178.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 10196.1,
+          "y": 178.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 10256.1,
+          "y": 178.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/platform-white-long",
+          "x": 10400,
+          "y": 260.0,
+          "scale": 1.2
+        },
+        {
+          "asset_id": "circus/bunny",
+          "x": 10474.8,
+          "y": 194.4,
+          "scale": 0.6
+        },
+        {
+          "asset_id": "doughnut/swirl-candy",
+          "x": 10398.9,
+          "y": 169.8,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/swirl-candy",
+          "x": 10478.9,
+          "y": 139.8,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/swirl-candy",
+          "x": 10558.9,
+          "y": 169.8,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/mushroom",
+          "x": 9650,
+          "y": 500.0,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/bush-flowers-big",
+          "x": 9950,
+          "y": 534.2,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/balloons",
+          "x": 10700,
+          "y": 486.0,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/spring-pad",
+          "x": 10950,
+          "y": 526.0,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 10980.1,
+          "y": 398.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 10980.1,
+          "y": 318.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 10980.1,
+          "y": 238.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/spring-pad",
+          "x": 11200,
+          "y": 526.0,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 11230.1,
+          "y": 398.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 11230.1,
+          "y": 318.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 11230.1,
+          "y": 238.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/spring-pad",
+          "x": 11450,
+          "y": 526.0,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 11480.1,
+          "y": 398.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 11480.1,
+          "y": 318.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 11480.1,
+          "y": 238.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star-platform-small",
+          "x": 11050,
+          "y": 230.0,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/star-platform-small",
+          "x": 11310,
+          "y": 215.0,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/gem",
+          "x": 11060.6,
+          "y": 137.9,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/gem",
+          "x": 11110.6,
+          "y": 108.0,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/gem",
+          "x": 11160.6,
+          "y": 137.9,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star-glow",
+          "x": 11349.0,
+          "y": 107.0,
+          "scale": 0.5
+        },
+        {
+          "asset_id": "doughnut/donut-sign",
+          "x": 11559.0,
+          "y": 244.5,
+          "scale": 1.15
+        },
+        {
+          "asset_id": "doughnut/cupcake-strawberry",
+          "x": 11680,
+          "y": 518.0,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/wrapped-candy",
+          "x": 11771.6,
+          "y": 513.8,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/wrapped-candy",
+          "x": 11851.6,
+          "y": 469.0,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/wrapped-candy",
+          "x": 11931.6,
+          "y": 446.6,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/wrapped-candy",
+          "x": 12011.6,
+          "y": 446.6,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/wrapped-candy",
+          "x": 12091.6,
+          "y": 469.0,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/wrapped-candy",
+          "x": 12171.6,
+          "y": 513.8,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "circus/bunny",
+          "x": 12044.8,
+          "y": 534.4,
+          "scale": 0.6
+        },
+        {
+          "asset_id": "doughnut/ladder-gold",
+          "x": 12400,
+          "y": 351.0,
+          "scale": 1.5
+        },
+        {
+          "asset_id": "doughnut/platform-choc-long",
+          "x": 12518.5,
+          "y": 350.0,
+          "scale": 1.1
+        },
+        {
+          "asset_id": "doughnut/lollipops",
+          "x": 12543.0,
+          "y": 263.7,
+          "scale": 0.45
+        },
+        {
+          "asset_id": "doughnut/lollipops",
+          "x": 12603.0,
+          "y": 251.7,
+          "scale": 0.45
+        },
+        {
+          "asset_id": "doughnut/lollipops",
+          "x": 12663.0,
+          "y": 263.7,
+          "scale": 0.45
+        },
+        {
+          "asset_id": "doughnut/glow-platform",
+          "x": 12850,
+          "y": 359.0,
+          "scale": 1.0,
+          "move_x": 320,
+          "move_seconds": 5.0
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 12926.1,
+          "y": 268.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 13016.1,
+          "y": 268.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 13106.1,
+          "y": 268.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 13196.1,
+          "y": 268.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star-platform-mid",
+          "x": 13400,
+          "y": 419.0,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/gift-yellow",
+          "x": 12750,
+          "y": 531.2,
+          "scale": 0.8
+        },
+        {
+          "asset_id": "doughnut/bush-flowers",
+          "x": 13250,
+          "y": 548.0,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/spring-pad-wide",
+          "x": 13670,
+          "y": 531.0,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 13700.1,
+          "y": 398.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 13700.1,
+          "y": 318.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star",
+          "x": 13700.1,
+          "y": 238.4,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/star-platform-wide",
+          "x": 13800,
+          "y": 250.0,
+          "scale": 1.2
+        },
+        {
+          "asset_id": "doughnut/donut-sign",
+          "x": 13864.0,
+          "y": 81.7,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/glow-platform",
+          "x": 14110,
+          "y": 279.0,
+          "scale": 1.0,
+          "move_x": 340,
+          "move_seconds": 5.2
+        },
+        {
+          "asset_id": "doughnut/heart",
+          "x": 14147.5,
+          "y": 190.2,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/heart",
+          "x": 14232.5,
+          "y": 152.7,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/heart",
+          "x": 14317.5,
+          "y": 140.2,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/heart",
+          "x": 14402.5,
+          "y": 152.7,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/heart",
+          "x": 14487.5,
+          "y": 190.2,
+          "scale": 0.9
+        },
+        {
+          "asset_id": "doughnut/platform-white-long",
+          "x": 14630,
+          "y": 420.0,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/cookies",
+          "x": 14675.2,
+          "y": 320.5,
+          "scale": 0.6
+        },
+        {
+          "asset_id": "circus/bunny",
+          "x": 14274.8,
+          "y": 534.4,
+          "scale": 0.6
+        },
+        {
+          "asset_id": "doughnut/balloons",
+          "x": 14000,
+          "y": 486.0,
+          "scale": 1.0
+        },
+        {
+          "asset_id": "doughnut/cupcake-cherry",
+          "x": 14500,
+          "y": 505.0,
+          "scale": 1.0
         }
       ]
     }

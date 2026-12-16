@@ -9,6 +9,7 @@ import (
 
 	"gaia.com/internal/camera"
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 )
 
 type kind int
@@ -35,6 +36,12 @@ type popup struct {
 	size      float64
 }
 
+// ring is an expanding, fading circle (a pickup "pop", a double jump).
+type ring struct {
+	x, y, radius, age, life float64
+	tint                    color.RGBA
+}
+
 type flyer struct {
 	img              *ebiten.Image
 	sx, sy, tx, ty   float64
@@ -48,6 +55,8 @@ type FX struct {
 	parts   []particle
 	popups  []popup
 	flyers  []flyer
+	rings   []ring
+	shake   float64
 	rng     *rand.Rand
 	star    *ebiten.Image
 	heart   *ebiten.Image
@@ -61,7 +70,56 @@ func New(star, heartImg *ebiten.Image) *FX {
 }
 
 func (f *FX) Clear() {
-	f.parts, f.popups, f.flyers = f.parts[:0], f.popups[:0], f.flyers[:0]
+	f.parts, f.popups, f.flyers, f.rings = f.parts[:0], f.popups[:0], f.flyers[:0], f.rings[:0]
+	f.shake = 0
+}
+
+// Ring pops an expanding circle out of (x, y) in world space.
+func (f *FX) Ring(x, y, radius float64, tint color.RGBA) {
+	f.rings = append(f.rings, ring{x: x, y: y, radius: radius, life: 0.4, tint: tint})
+}
+
+// Trail drops a few small, slow sparkles at (x, y): a glittering wake.
+func (f *FX) Trail(x, y float64) {
+	for i := 0; i < 2; i++ {
+		f.parts = append(f.parts, particle{
+			kind: sparkle, x: x + 24*f.rng.Float64() - 12, y: y + 24*f.rng.Float64() - 12,
+			vx: 30*f.rng.Float64() - 15, vy: 20 * f.rng.Float64(), gravity: 40,
+			life: 0.35 + 0.25*f.rng.Float64(), size: 8 + 8*f.rng.Float64(),
+			rot: f.rng.Float64() * 6, spin: 4*f.rng.Float64() - 2,
+			tint: sparkleTints[f.rng.Intn(len(sparkleTints))],
+		})
+	}
+}
+
+// Firework bursts a ring of sparkles of one colour, with a ring, at (x, y).
+func (f *FX) Firework(x, y float64) {
+	tint := fireworkTints[f.rng.Intn(len(fireworkTints))]
+	const n = 22
+	for i := 0; i < n; i++ {
+		a := 2 * math.Pi * (float64(i) + f.rng.Float64()*0.4) / n
+		v := 260 + 60*f.rng.Float64()
+		f.parts = append(f.parts, particle{
+			kind: sparkle, x: x, y: y, vx: math.Cos(a) * v, vy: math.Sin(a) * v, gravity: 220,
+			life: 0.8 + 0.3*f.rng.Float64(), size: 14 + 8*f.rng.Float64(),
+			rot: f.rng.Float64() * 6, spin: 6*f.rng.Float64() - 3, tint: tint,
+		})
+	}
+	f.Ring(x, y, 120, tint)
+}
+
+// Light tints: they multiply the yellow star sprite, so deep colours go muddy.
+var fireworkTints = []color.RGBA{{255, 190, 225, 255}, {255, 255, 210, 255}, {200, 240, 255, 255}, {220, 255, 200, 255}, {235, 210, 255, 255}}
+
+// Shake jolts the camera; strength is in pixels and fades quickly.
+func (f *FX) Shake(strength float64) { f.shake = math.Max(f.shake, strength) }
+
+// ShakeOffset is the camera jolt for this frame.
+func (f *FX) ShakeOffset() (float64, float64) {
+	if f.shake < 0.3 {
+		return 0, 0
+	}
+	return (f.rng.Float64()*2 - 1) * f.shake, (f.rng.Float64()*2 - 1) * f.shake
 }
 
 var sparkleTints = []color.RGBA{{255, 236, 120, 255}, {255, 255, 255, 255}, {255, 190, 230, 255}, {170, 230, 255, 255}}
@@ -115,6 +173,15 @@ func (f *FX) Fly(img *ebiten.Image, sx, sy, tx, ty, scale float64) {
 
 func (f *FX) Update(dt float64) {
 	f.Arrived = 0
+	f.shake *= math.Exp(-14 * dt)
+	rings := f.rings[:0]
+	for _, r := range f.rings {
+		r.age += dt
+		if r.age < r.life {
+			rings = append(rings, r)
+		}
+	}
+	f.rings = rings
 	parts := f.parts[:0]
 	for _, p := range f.parts {
 		p.age += dt
@@ -150,6 +217,14 @@ func (f *FX) Update(dt float64) {
 }
 
 func (f *FX) Draw(screen *ebiten.Image, view camera.Camera, drawText TextFunc) {
+	for _, r := range f.rings {
+		t := r.age / r.life
+		x, y := view.WorldToScreen(r.x, r.y)
+		c := r.tint
+		a := 1 - t
+		c = color.RGBA{uint8(float64(c.R) * a), uint8(float64(c.G) * a), uint8(float64(c.B) * a), uint8(255 * a)}
+		vector.StrokeCircle(screen, float32(x), float32(y), float32(r.radius*easeOut(t)), float32(2+6*(1-t)), c, true)
+	}
 	for _, p := range f.parts {
 		t := p.age / p.life
 		img := f.star
