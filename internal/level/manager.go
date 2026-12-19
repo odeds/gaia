@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"math"
 	"os"
-	"path/filepath"
 )
 
 const (
@@ -56,21 +56,29 @@ type Level struct {
 	Frames []Frame `json:"frames"`
 }
 
-// Manager holds the levels, read once from disk. The game only plays the
-// first frame of each level.
+// Manager holds the levels, read once from its filesystem. The game only
+// plays the first frame of each level.
 type Manager struct {
-	dir         string
+	source      fs.FS
 	validSprite func(string) bool
 	levels      map[string]*Level
 	currentID   string
 }
 
 func NewManager(dir string, validSprite func(string) bool) (*Manager, error) {
+	return NewManagerFrom(os.DirFS(dir), validSprite)
+}
+
+// NewManagerFrom loads and validates the game's levels from source.
+func NewManagerFrom(source fs.FS, validSprite func(string) bool) (*Manager, error) {
+	if source == nil {
+		return nil, errors.New("level filesystem is required")
+	}
 	if validSprite == nil {
 		return nil, errors.New("sprite validator is required")
 	}
 	manager := &Manager{
-		dir:         dir,
+		source:      source,
 		validSprite: validSprite,
 		levels:      make(map[string]*Level),
 		currentID:   CircusID,
@@ -86,8 +94,8 @@ func NewManager(dir string, validSprite func(string) bool) (*Manager, error) {
 }
 
 func (m *Manager) load(id string) (*Level, error) {
-	filePath := filepath.Join(m.dir, id+".json")
-	data, err := os.ReadFile(filePath)
+	filePath := id + ".json"
+	data, err := fs.ReadFile(m.source, filePath)
 	if err != nil {
 		return nil, fmt.Errorf("read level %q: %w", id, err)
 	}
@@ -96,7 +104,7 @@ func (m *Manager) load(id string) (*Level, error) {
 		return nil, fmt.Errorf("decode level %q: %w", id, err)
 	}
 	if level.ID != id {
-		return nil, fmt.Errorf("level file %q has ID %q, want %q", filePath, level.ID, id)
+		return nil, fmt.Errorf("level file %q has ID %q, want %q", id, level.ID, id)
 	}
 	if err := validate(&level, m.validSprite); err != nil {
 		return nil, fmt.Errorf("validate level %q: %w", id, err)

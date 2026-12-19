@@ -8,6 +8,7 @@ import (
 	"gaia.com/internal/level"
 	"gaia.com/internal/player"
 	"gaia.com/internal/progress"
+	leveldata "gaia.com/levels"
 )
 
 type surface struct {
@@ -26,7 +27,7 @@ func loadLevels(t *testing.T) (*assets.Catalog, *level.Manager) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	manager, err := level.NewManager("../../levels", catalog.HasSprite)
+	manager, err := level.NewManagerFrom(leveldata.Files, catalog.HasSprite)
 	if err != nil {
 		t.Fatal(err)
 	}

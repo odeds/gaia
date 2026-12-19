@@ -11,6 +11,24 @@ Run the game from the repository root:
 make run
 ```
 
+## Play on the web
+
+Build the static browser app with Go and Ebitengine's WebAssembly target:
+
+```sh
+make web
+```
+
+The site is written to `dist/`. The `Deploy to GitHub Pages` workflow builds
+and publishes it when changes are pushed to `main` (or when run manually).
+In the repository's **Settings → Pages**, set the build and deployment source
+to **GitHub Actions**. The project site will then be available at
+`https://odeds.github.io/gaia/`.
+
+The web app is installable from the browser's built-in install controls and
+caches its game files for offline play after its first successful load. It
+needs a network connection for that initial load.
+
 ## Controls
 
 - Move Gaia with the left/right arrow keys or `A`/`D`; jump with `Space`, `W`,

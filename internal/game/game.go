@@ -18,6 +18,7 @@ import (
 	"gaia.com/internal/scene"
 	"gaia.com/internal/sfx"
 	"gaia.com/internal/world"
+	leveldata "gaia.com/levels"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
@@ -86,7 +87,7 @@ func NewGame() (*Game, error) {
 	if err != nil {
 		return nil, fmt.Errorf("load game assets: %w", err)
 	}
-	levels, err := level.NewManager("levels", catalog.HasSprite)
+	levels, err := level.NewManagerFrom(leveldata.Files, catalog.HasSprite)
 	if err != nil {
 		return nil, fmt.Errorf("load game levels: %w", err)
 	}
