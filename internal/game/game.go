@@ -79,6 +79,7 @@ type Game struct {
 	fireworkIn   float64
 	treats       int // collectibles in the current level
 	gaiaIcon     *ebiten.Image
+	touch        touchControls
 	input        func() player.Input // keyboard; the screenshot tool scripts it
 }
 
@@ -201,6 +202,7 @@ func (g *Game) Update() error {
 	if inpututil.IsKeyJustPressed(ebiten.Key2) {
 		return g.startLevel(level.DoughnutID, true)
 	}
+	in := combineInput(g.input(), g.touch.read())
 	g.levelSeconds += delta
 	g.sinceCollect += delta
 	g.starPop = max(0, g.starPop-delta*3)
@@ -226,10 +228,10 @@ func (g *Game) Update() error {
 			g.sfx.Play(sfx.Pop)
 		}
 		g.followCamera(delta)
-		return g.advanceAfterCelebration()
+		return g.advanceAfterCelebration(in)
 	}
 
-	events := g.players.Update(delta, g.input(), current, frame)
+	events := g.players.Update(delta, in, current, frame)
 	g.playerEffects(events)
 	gx, gy := g.players.GaiaFeet()
 	// Glitter in her wake while she soars up from a spring or a double jump.
@@ -362,14 +364,14 @@ func (g *Game) finish() {
 
 // advanceAfterCelebration moves Circus -> Doughnut; after the final cake
 // celebration, Space or Enter starts the adventure again.
-func (g *Game) advanceAfterCelebration() error {
+func (g *Game) advanceAfterCelebration(in player.Input) error {
 	if g.celebrateFor < celebrationSeconds {
 		return nil
 	}
 	if g.levels.CurrentID() == level.CircusID {
 		return g.startLevel(level.DoughnutID, true)
 	}
-	if inpututil.IsKeyJustPressed(ebiten.KeySpace) || inpututil.IsKeyJustPressed(ebiten.KeyEnter) {
+	if in.Jump || inpututil.IsKeyJustPressed(ebiten.KeyEnter) {
 		return g.newGame()
 	}
 	return nil
@@ -431,7 +433,7 @@ func (g *Game) drawOverlay(screen *ebiten.Image) {
 	}
 	if g.levelSeconds < hintSeconds && !g.celebrating && g.levels.CurrentID() == level.CircusID && g.progress.Stars == 0 {
 		alpha := min(1, (hintSeconds-g.levelSeconds)/0.8, g.levelSeconds/0.8)
-		g.hud.Text(screen, "חיצים – ללכת   ·   רווח – לקפוץ (פעמיים – קפיצה כפולה!)   ·   למעלה – לטפס", cx, float64(g.height)-46,
+		g.hud.Text(screen, "חיצים או גרירה – ללכת   ·   רווח/מגע – לקפוץ   ·   למעלה/למטה – לטפס", cx, float64(g.height)-46,
 			hud.Style{Size: 30, Fill: white, RTL: true, Alpha: alpha})
 	}
 	if g.celebrating {
@@ -457,7 +459,7 @@ func (g *Game) drawOverlay(screen *ebiten.Image) {
 			})
 		}
 		if final && t > 2 {
-			g.hud.Text(screen, "רווח – משחקים שוב", cx, float64(g.height)/2+115, hud.Style{
+			g.hud.Text(screen, "רווח/מגע – משחקים שוב", cx, float64(g.height)/2+115, hud.Style{
 				Size: 40, Fill: white, RTL: true, Alpha: min(1, (t-2)/0.5),
 			})
 		}

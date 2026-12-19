@@ -35,6 +35,8 @@ needs a network connection for that initial load.
   or the up arrow. Press jump again in mid-air for a double jump (with a flip).
 - Climb ladders and climbing walls with the up/down arrows (or `W`/`S`); jump
   or walk sideways to let go.
+- On touch screens, drag horizontally to move and vertically to climb; tap and
+  release to jump. Swipe up also jumps when Gaia is not climbing.
 - `F` toggles fullscreen, `M` mutes the sounds. The window can be resized; the
   game always scales its 1280×720 layout to fit.
 - Select Circus or Doughnut during gameplay with `1` or `2`.
@@ -48,9 +50,9 @@ plays the first frame of each file and never writes to them.
 Collect stars, donuts and sweets (the counters are top-left) and walk into the
 finish prop at the right end of the level: the circus tent finishes Circus and
 moves on to Doughnut; the birthday cake finishes the game with a music-box
-"Happy Birthday" (Space/Enter replays). Key `1` restarts from Circus, key `2`
-jumps to Doughnut. Collected items are runtime-only and never written to the
-level files.
+"Happy Birthday" (Space/Enter or a tap replays). Key `1` restarts from Circus,
+key `2` jumps to Doughnut. Collected items are runtime-only and never written
+to the level files.
 
 Things to play with:
 
