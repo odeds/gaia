@@ -1,6 +1,26 @@
 package assets
 
-import "testing"
+import (
+	"io/fs"
+	"path"
+	"strings"
+	"testing"
+)
+
+func TestEmbeddedAnimationPNGsContainOnlyRuntimeFrames(t *testing.T) {
+	err := fs.WalkDir(files, "animations", func(name string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !entry.IsDir() && path.Ext(name) == ".png" && !strings.Contains(name, "/frames/") {
+			t.Errorf("embedded non-frame animation image %q", name)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
 
 func TestLoadIncludesPlayerFramesAndPlaceableAtlasSprites(t *testing.T) {
 	catalog, err := Load()

@@ -13,7 +13,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
-//go:embed animations circus doughnut fonts regions.json
+//go:embed animations/*/*/animation.json animations/*/*/frames/*.png circus doughnut fonts regions.json
 var files embed.FS
 
 // HebrewFont returns the embedded Fredoka variable font: rounded, playful and
