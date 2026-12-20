@@ -102,14 +102,20 @@ type Events struct {
 }
 
 type Players struct {
-	catalog    *assets.Catalog
-	gaia       actor
-	alon       actor
-	jumpBuffer float64
-	shadow     *ebiten.Image
-	clock      float64 // seconds since the level started: gliding platforms
-	lastClock  float64 // the clock one update ago
-	stepIn     float64
+	catalog           *assets.Catalog
+	gaia              actor
+	alon              actor
+	jumpBuffer        float64
+	shadow            *ebiten.Image
+	clock             float64 // seconds since the level started: gliding platforms
+	lastClock         float64 // the clock one update ago
+	stepIn            float64
+	surfaceCache      []surface
+	surfacePlacements *level.Placement
+	surfaceCount      int
+	surfaceClock      float64
+	surfaceLastClock  float64
+	surfaceCacheValid bool
 }
 
 func New(catalog *assets.Catalog) (*Players, error) {
@@ -504,7 +510,19 @@ type ladderZone struct {
 // surfaces lists everything a character can stand on: solid props (at
 // their visible walking surface) and the tops of ladders.
 func (p *Players) surfaces(frame level.Frame) []surface {
-	var list []surface
+	var placements *level.Placement
+	if len(frame.Placements) > 0 {
+		placements = &frame.Placements[0]
+	}
+	if p.surfaceCacheValid &&
+		p.surfacePlacements == placements &&
+		p.surfaceCount == len(frame.Placements) &&
+		p.surfaceClock == p.clock &&
+		p.surfaceLastClock == p.lastClock {
+		return p.surfaceCache
+	}
+
+	list := p.surfaceCache[:0]
 	for index, placement := range frame.Placements {
 		sprite, exists := p.catalog.Sprite(placement.AssetID)
 		if !exists || placement.Parallax > 0 || !sprite.Solid && !sprite.Climbable {
@@ -525,6 +543,12 @@ func (p *Players) surfaces(frame level.Frame) []surface {
 		s.catchTop = max(s.top, placement.Y+lastDY+sprite.SurfaceTop*placement.Scale)
 		list = append(list, s)
 	}
+	p.surfaceCache = list
+	p.surfacePlacements = placements
+	p.surfaceCount = len(frame.Placements)
+	p.surfaceClock = p.clock
+	p.surfaceLastClock = p.lastClock
+	p.surfaceCacheValid = true
 	return list
 }
 

@@ -338,3 +338,27 @@ func TestGlidingPlatformCarriesItsRider(t *testing.T) {
 		t.Fatalf("rider y=%v, want on the cloud's top %v", p.gaia.y, want)
 	}
 }
+
+func TestSurfaceCacheReusesStorageAndTracksMovingPlatforms(t *testing.T) {
+	catalog := loadCatalog(t)
+	p := &Players{catalog: catalog}
+	frame := level.Frame{Placements: []level.Placement{
+		{AssetID: "circus/cloud-platform", X: 100, Y: 300, Scale: 1, MoveY: -60, MoveSeconds: 4},
+	}}
+
+	initial := p.surfaces(frame)
+	if len(initial) != 1 {
+		t.Fatalf("got %d cached surfaces, want 1", len(initial))
+	}
+	initialTop := initial[0].top
+	initialStorage := &initial[0]
+
+	p.tick(1, frame)
+	moved := p.surfaces(frame)
+	if &moved[0] != initialStorage {
+		t.Fatal("surface cache allocated new storage for the same level frame")
+	}
+	if moved[0].top != initialTop-30 {
+		t.Fatalf("cached platform top = %v, want %v", moved[0].top, initialTop-30)
+	}
+}
