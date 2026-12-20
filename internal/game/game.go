@@ -401,7 +401,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 }
 
 func (g *Game) drawText(screen *ebiten.Image, s string, x, y, size, alpha, scale float64, rtl bool, tint color.Color) {
-	g.hud.Text(screen, s, x, y, hud.Style{Size: size, Fill: tint, RTL: rtl, Alpha: alpha, Scale: scale})
+	g.hud.Text(screen, s, x, y, hud.Style{Size: size, Fill: tint, NoOutline: true, RTL: rtl, Alpha: alpha, Scale: scale})
 }
 
 func (g *Game) drawOverlay(screen *ebiten.Image) {

@@ -49,12 +49,13 @@ func (h *HUD) face(size float64, rtl bool) *text.GoTextFace {
 
 // Style controls how Text draws a string.
 type Style struct {
-	Size    float64
-	Fill    color.Color
-	Outline color.Color // nil: the default dark plum
-	RTL     bool        // Hebrew
-	Scale   float64     // pop-in animation; 0 means 1
-	Alpha   float64     // 0 means fully opaque
+	Size      float64
+	Fill      color.Color
+	Outline   color.Color // nil: the default dark plum
+	NoOutline bool
+	RTL       bool    // Hebrew
+	Scale     float64 // pop-in animation; 0 means 1
+	Alpha     float64 // 0 means fully opaque
 	// MaxWidth shrinks the text to fit; 0 means 90% of the screen.
 	MaxWidth float64
 }
@@ -102,10 +103,12 @@ func (h *HUD) Text(screen *ebiten.Image, s string, cx, cy float64, st Style) {
 	}
 	r := max(2, size*0.075)
 	draw(0, r*1.6, color.RGBA{30, 10, 40, 255}, alpha*0.35)
-	const steps = 16
-	for i := 0; i < steps; i++ {
-		a := 2 * math.Pi * float64(i) / steps
-		draw(math.Cos(a)*r, math.Sin(a)*r, outline, alpha)
+	if !st.NoOutline {
+		const steps = 16
+		for i := 0; i < steps; i++ {
+			a := 2 * math.Pi * float64(i) / steps
+			draw(math.Cos(a)*r, math.Sin(a)*r, outline, alpha)
+		}
 	}
 	draw(0, 0, st.Fill, alpha)
 }
