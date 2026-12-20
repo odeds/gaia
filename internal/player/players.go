@@ -116,6 +116,11 @@ type Players struct {
 	surfaceClock      float64
 	surfaceLastClock  float64
 	surfaceCacheValid bool
+	indexedPlacements *level.Placement
+	indexedCount      int
+	placementIndexSet bool
+	movingSurfaces    []movingSurface
+	ladderPlacements  []placementEntry
 }
 
 func New(catalog *assets.Catalog) (*Players, error) {
@@ -502,14 +507,86 @@ type surface struct {
 	catchTop         float64 // lowest the feet may have been last update to land
 }
 
+type placementEntry struct {
+	index     int
+	placement level.Placement
+	sprite    assets.Sprite
+	width     float64
+	height    float64
+}
+
+type movingSurface struct {
+	placementEntry
+	surfaceIndex int
+}
+
 type ladderZone struct {
 	left, right, top, bottom float64
 	ladder                   bool // rungs (climbed facing them), not a wall
 }
 
+func (p *Players) preparePlacements(frame level.Frame) {
+	// Level-frame placement slices are immutable and reused between updates.
+	var placements *level.Placement
+	if len(frame.Placements) > 0 {
+		placements = &frame.Placements[0]
+	}
+	if p.placementIndexSet && p.indexedPlacements == placements && p.indexedCount == len(frame.Placements) {
+		return
+	}
+
+	p.surfaceCache = p.surfaceCache[:0]
+	p.movingSurfaces = p.movingSurfaces[:0]
+	p.ladderPlacements = p.ladderPlacements[:0]
+	for index, placement := range frame.Placements {
+		if placement.Parallax > 0 {
+			continue
+		}
+		sprite, exists := p.catalog.Sprite(placement.AssetID)
+		if !exists {
+			continue
+		}
+		bounds := sprite.Image.Bounds()
+		entry := placementEntry{
+			index: index, placement: placement, sprite: sprite,
+			width: float64(bounds.Dx()), height: float64(bounds.Dy()),
+		}
+		if sprite.Solid || sprite.Climbable {
+			s := p.surfaceFor(entry)
+			surfaceIndex := len(p.surfaceCache)
+			p.surfaceCache = append(p.surfaceCache, s)
+			if placement.Moves() {
+				p.movingSurfaces = append(p.movingSurfaces, movingSurface{placementEntry: entry, surfaceIndex: surfaceIndex})
+			}
+		}
+		if sprite.Climbable {
+			p.ladderPlacements = append(p.ladderPlacements, entry)
+		}
+	}
+	p.indexedPlacements = placements
+	p.indexedCount = len(frame.Placements)
+	p.placementIndexSet = true
+	p.surfaceCacheValid = false
+}
+
+func (p *Players) surfaceFor(entry placementEntry) surface {
+	placement, sprite := entry.placement, entry.sprite
+	dx, dy := placement.Offset(p.clock)
+	_, lastDY := placement.Offset(p.lastClock)
+	top := placement.Y + dy + sprite.SurfaceTop*placement.Scale
+	return surface{
+		left:  placement.X + dx + sprite.SurfaceLeft*placement.Scale,
+		right: placement.X + dx + sprite.SurfaceRight*placement.Scale,
+		top:   top, index: entry.index, bouncy: sprite.Bouncy, moving: placement.Moves(),
+		// Rising platforms can catch feet that were above them last update.
+		catchTop: max(top, placement.Y+lastDY+sprite.SurfaceTop*placement.Scale),
+	}
+}
+
 // surfaces lists everything a character can stand on: solid props (at
 // their visible walking surface) and the tops of ladders.
 func (p *Players) surfaces(frame level.Frame) []surface {
+	p.preparePlacements(frame)
 	var placements *level.Placement
 	if len(frame.Placements) > 0 {
 		placements = &frame.Placements[0]
@@ -522,34 +599,15 @@ func (p *Players) surfaces(frame level.Frame) []surface {
 		return p.surfaceCache
 	}
 
-	list := p.surfaceCache[:0]
-	for index, placement := range frame.Placements {
-		sprite, exists := p.catalog.Sprite(placement.AssetID)
-		if !exists || placement.Parallax > 0 || !sprite.Solid && !sprite.Climbable {
-			continue
-		}
-		dx, dy := placement.Offset(p.clock)
-		_, lastDY := placement.Offset(p.lastClock)
-		s := surface{
-			left:   placement.X + dx + sprite.SurfaceLeft*placement.Scale,
-			right:  placement.X + dx + sprite.SurfaceRight*placement.Scale,
-			top:    placement.Y + dy + sprite.SurfaceTop*placement.Scale,
-			index:  index,
-			bouncy: sprite.Bouncy,
-			moving: placement.Moves(),
-		}
-		// A rising platform may have passed the feet since the last update:
-		// it still catches them if they were above it then.
-		s.catchTop = max(s.top, placement.Y+lastDY+sprite.SurfaceTop*placement.Scale)
-		list = append(list, s)
+	for _, moving := range p.movingSurfaces {
+		p.surfaceCache[moving.surfaceIndex] = p.surfaceFor(moving.placementEntry)
 	}
-	p.surfaceCache = list
 	p.surfacePlacements = placements
 	p.surfaceCount = len(frame.Placements)
 	p.surfaceClock = p.clock
 	p.surfaceLastClock = p.lastClock
 	p.surfaceCacheValid = true
-	return list
+	return p.surfaceCache
 }
 
 func (p *Players) standingOn(a *actor, frame level.Frame) (surface, bool) {
@@ -562,18 +620,15 @@ func (p *Players) standingOn(a *actor, frame level.Frame) (surface, bool) {
 }
 
 func (p *Players) ladderAt(a *actor, frame level.Frame) (ladderZone, bool) {
-	for _, placement := range frame.Placements {
-		sprite, exists := p.catalog.Sprite(placement.AssetID)
-		if !exists || placement.Parallax > 0 || !sprite.Climbable {
-			continue
-		}
-		b := sprite.Image.Bounds()
+	p.preparePlacements(frame)
+	for _, entry := range p.ladderPlacements {
+		placement, sprite := entry.placement, entry.sprite
 		dx, dy := placement.Offset(p.clock)
 		z := ladderZone{
 			left:   placement.X + dx + 10*placement.Scale,
-			right:  placement.X + dx + float64(b.Dx()-10)*placement.Scale,
+			right:  placement.X + dx + (entry.width-10)*placement.Scale,
 			top:    placement.Y + dy + sprite.SurfaceTop*placement.Scale,
-			bottom: placement.Y + dy + float64(b.Dy())*placement.Scale,
+			bottom: placement.Y + dy + entry.height*placement.Scale,
 			ladder: sprite.Ladder,
 		}
 		if a.x > z.left && a.x < z.right && a.y >= z.top-2 && a.y <= z.bottom+30 {

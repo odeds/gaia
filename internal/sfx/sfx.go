@@ -5,7 +5,6 @@ package sfx
 
 import (
 	"encoding/binary"
-	"log"
 	"math"
 
 	"github.com/hajimehoshi/ebiten/v2/audio"
@@ -33,12 +32,11 @@ const (
 var collectNotes = []float64{72, 74, 76, 79, 81, 84, 86, 88}
 
 type Player struct {
-	ctx            *audio.Context
-	sounds         [soundCount][]byte
-	collect        [][]byte
-	collectPlayers []*audio.Player
-	Muted          bool
-	music          *audio.Player
+	ctx     *audio.Context
+	sounds  [soundCount][]byte
+	collect [][]byte
+	Muted   bool
+	music   *audio.Player
 }
 
 func New() *Player {
@@ -83,10 +81,6 @@ func New() *Player {
 			return 0.22 * (math.Sin(2*math.Pi*f*t) + 0.4*math.Sin(4*math.Pi*f*t)) * env(t, 0.003, 0.35)
 		}))
 	}
-	p.collectPlayers = make([]*audio.Player, len(p.collect))
-	for i, sound := range p.collect {
-		p.collectPlayers[i] = p.ctx.NewPlayerFromBytes(sound)
-	}
 	return p
 }
 
@@ -107,17 +101,8 @@ func (p *Player) Collect(combo int) {
 	if p == nil || p.Muted {
 		return
 	}
-	index := min(combo, len(p.collectPlayers)-1)
-	player := p.collectPlayers[index]
-	if player.IsPlaying() {
-		p.ctx.NewPlayerFromBytes(p.collect[index]).Play()
-		return
-	}
-	if err := player.Rewind(); err != nil {
-		log.Printf("rewind collectible sound: %v", err)
-		return
-	}
-	player.Play()
+	index := min(combo, len(p.collect)-1)
+	p.ctx.NewPlayerFromBytes(p.collect[index]).Play()
 }
 
 // StopMusic silences the birthday song (when a new game starts).
