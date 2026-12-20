@@ -7,6 +7,7 @@ import (
 	"image/color"
 	"math"
 	"math/rand"
+	"sort"
 
 	"gaia.com/assets"
 	"gaia.com/internal/camera"
@@ -66,7 +67,10 @@ type hoop struct {
 	done  bool    // bonus already given
 }
 
-type point struct{ x, y float64 }
+type point struct {
+	x, y     float64
+	distance float64
+}
 
 type World struct {
 	catalog   *assets.Catalog
@@ -114,12 +118,9 @@ func (w *World) Reset(frame level.Frame, startX, startY float64, keepParade bool
 	w.trail = w.trail[:0]
 	lineEnd := startX - paradeStart - paradeSpacing*float64(len(w.parade))
 	for x := lineEnd; x < startX; x += trailSpacing {
-		w.trail = append(w.trail, point{x, startY})
+		w.appendTrailPoint(x, startY)
 	}
-	w.trail = append(w.trail, point{startX, startY})
-	if len(w.trail) > maxTrailPoints {
-		w.trail = w.trail[len(w.trail)-maxTrailPoints:]
-	}
+	w.appendTrailPoint(startX, startY)
 	for i, b := range w.parade {
 		b.index = -1
 		b.x = startX - paradeStart - paradeSpacing*float64(i)
@@ -228,7 +229,16 @@ func (w *World) recordTrail(gx, gy float64) {
 			return
 		}
 	}
-	w.trail = append(w.trail, point{gx, gy})
+	w.appendTrailPoint(gx, gy)
+}
+
+func (w *World) appendTrailPoint(x, y float64) {
+	p := point{x: x, y: y}
+	if n := len(w.trail); n > 0 {
+		last := w.trail[n-1]
+		p.distance = last.distance + math.Hypot(x-last.x, y-last.y)
+	}
+	w.trail = append(w.trail, p)
 	if len(w.trail) > maxTrailPoints {
 		w.trail = w.trail[len(w.trail)-maxTrailPoints:]
 	}
@@ -239,16 +249,21 @@ func (w *World) trailPoint(d float64) (point, bool) {
 	if len(w.trail) == 0 {
 		return point{}, false
 	}
-	for i := len(w.trail) - 1; i > 0; i-- {
-		a, b := w.trail[i], w.trail[i-1]
-		seg := math.Hypot(a.x-b.x, a.y-b.y)
-		if d <= seg {
-			t := d / seg
-			return point{a.x + (b.x-a.x)*t, a.y + (b.y-a.y)*t}, true
-		}
-		d -= seg
+	first, last := w.trail[0], w.trail[len(w.trail)-1]
+	target := last.distance - d
+	if target <= first.distance {
+		return first, true
 	}
-	return w.trail[0], true
+	next := sort.Search(len(w.trail), func(i int) bool {
+		return w.trail[i].distance >= target
+	})
+	if next == 0 {
+		return first, true
+	}
+	a, b := w.trail[next-1], w.trail[next]
+	span := b.distance - a.distance
+	t := (target - a.distance) / span
+	return point{x: a.x + (b.x-a.x)*t, y: a.y + (b.y-a.y)*t}, true
 }
 
 func (w *World) updateWild(b *Bunny, dt, gx float64) {

@@ -118,6 +118,28 @@ func TestParadeLinesUpBehindGaiaOnANewLevel(t *testing.T) {
 	}
 }
 
+func TestTrailPointFindsDistanceAlongCurvedPath(t *testing.T) {
+	w, _ := setup(t)
+	w.trail = w.trail[:0]
+	w.appendTrailPoint(0, 0)
+	w.appendTrailPoint(10, 0)
+	w.appendTrailPoint(10, 10)
+
+	for _, test := range []struct {
+		distance float64
+		want     point
+	}{
+		{distance: 5, want: point{x: 10, y: 5}},
+		{distance: 15, want: point{x: 5, y: 0}},
+		{distance: 25, want: point{x: 0, y: 0}},
+	} {
+		got, ok := w.trailPoint(test.distance)
+		if !ok || math.Abs(got.x-test.want.x) > 1e-9 || math.Abs(got.y-test.want.y) > 1e-9 {
+			t.Errorf("trailPoint(%v) = (%v, %v), want (%v, %v)", test.distance, got.x, got.y, test.want.x, test.want.y)
+		}
+	}
+}
+
 func TestWildBunnyStaysOnItsPlatform(t *testing.T) {
 	w, frame := setup(t)
 	// A narrow ledge, 60px wide, top 400, with the floor far below.
