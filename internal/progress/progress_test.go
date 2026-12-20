@@ -49,3 +49,23 @@ func TestReachedFinish(t *testing.T) {
 		t.Fatal("touching the tent must finish")
 	}
 }
+
+func TestBuildTargetsIndexesCollectiblesAndFinishes(t *testing.T) {
+	placements := []level.Placement{
+		{AssetID: "star", X: 100, Y: 500, Scale: 1},
+		{AssetID: "star", X: 120, Y: 500, Scale: 1, Parallax: 0.3},
+		{AssetID: "tent", X: 3800, Y: 400, Scale: 1},
+	}
+	items, finishes := BuildTargets(placements, info)
+	if len(items) != 1 || items[0].Index != 0 || len(finishes) != 1 {
+		t.Fatalf("built targets: items=%v finishes=%v", items, finishes)
+	}
+
+	p := New()
+	if got := p.CollectItems("circus", items, GaiaRect(120, 600)); len(got) != 1 || got[0] != 0 {
+		t.Fatalf("indexed collection = %v, want [0]", got)
+	}
+	if ReachedFinishRects(finishes, GaiaRect(3850, 698)) != ReachedFinish(placements, info, GaiaRect(3850, 698)) {
+		t.Fatal("cached finish targets changed finish detection")
+	}
+}

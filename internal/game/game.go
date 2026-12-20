@@ -54,19 +54,23 @@ var (
 )
 
 type Game struct {
-	catalog  *assets.Catalog
-	levels   *level.Manager
-	players  *player.Players
-	renderer *scene.Renderer
-	hud      *hud.HUD
-	progress *progress.Progress
-	confetti *hud.Confetti
-	world    *world.World
-	fx       *fx.FX
-	sfx      *sfx.Player
-	camera   camera.Camera
-	width    int
-	height   int
+	catalog     *assets.Catalog
+	levels      *level.Manager
+	players     *player.Players
+	renderer    *scene.Renderer
+	hud         *hud.HUD
+	progress    *progress.Progress
+	confetti    *hud.Confetti
+	world       *world.World
+	fx          *fx.FX
+	sfx         *sfx.Player
+	camera      camera.Camera
+	width       int
+	height      int
+	items       []progress.Item
+	finishes    []progress.Rect
+	finishImage *ebiten.Image
+	finishX     float64
 
 	levelSeconds float64 // time since the current level started (for the title)
 	celebrating  bool
@@ -149,17 +153,27 @@ func (g *Game) startLevel(id string, keepParade bool) error {
 	if err := g.levels.SelectLevel(id); err != nil {
 		return err
 	}
+	current := g.levels.Current()
+	frame := g.levels.CurrentFrame()
+	g.items, g.finishes = progress.BuildTargets(frame.Placements, g.spriteInfo)
+	g.finishImage = nil
+	g.finishX = float64(current.Width)
+	for _, placement := range frame.Placements {
+		if placement.Parallax > 0 {
+			continue
+		}
+		if sprite, ok := g.catalog.Sprite(placement.AssetID); ok && sprite.Finish {
+			g.finishImage = sprite.Image
+			g.finishX = placement.X + float64(sprite.Image.Bounds().Dx())*placement.Scale/2
+			break
+		}
+	}
 	g.players.Reset(g.levels.Current(), g.levels.CurrentFrame())
 	gx, gy := g.players.GaiaFeet()
 	g.world.Reset(g.levels.CurrentFrame(), gx, gy, keepParade, g.groundFunc())
 	g.levelSeconds = 0
 	g.celebrating = false
-	g.treats = 0
-	for _, p := range g.levels.CurrentFrame().Placements {
-		if info, ok := g.spriteInfo(p.AssetID); ok && info.Collectible && p.Parallax == 0 {
-			g.treats++
-		}
-	}
+	g.treats = len(g.items)
 	g.confetti.Clear()
 	g.fx.Clear()
 	g.camera = camera.Camera{}
@@ -247,10 +261,10 @@ func (g *Game) Update() error {
 	}
 	gaia := progress.GaiaRect(gx, gy)
 	placements := frame.Placements
-	for _, index := range g.progress.Collect(g.levels.CurrentID(), placements, g.spriteInfo, gaia) {
+	for _, index := range g.progress.CollectItems(g.levels.CurrentID(), g.items, gaia) {
 		g.collected(placements[index])
 	}
-	if progress.ReachedFinish(placements, g.spriteInfo, gaia) {
+	if progress.ReachedFinishRects(g.finishes, gaia) {
 		g.finish()
 	}
 	g.followCamera(delta)
@@ -468,23 +482,14 @@ func (g *Game) drawOverlay(screen *ebiten.Image) {
 
 // drawJourney draws the progress bar toward the level's finish prop.
 func (g *Game) drawJourney(screen *ebiten.Image) {
-	var finish *ebiten.Image
-	finishX := float64(g.levels.Current().Width)
-	for _, p := range g.levels.CurrentFrame().Placements {
-		if sprite, ok := g.catalog.Sprite(p.AssetID); ok && sprite.Finish && p.Parallax == 0 {
-			finish = sprite.Image
-			finishX = p.X + float64(sprite.Image.Bounds().Dx())*p.Scale/2
-			break
-		}
-	}
 	gx, _ := g.players.GaiaFeet()
 	const startX = 220.0
-	fraction := (gx - startX) / max(1, finishX-startX)
+	fraction := (gx - startX) / max(1, g.finishX-startX)
 	pulse := 0.0
 	if fraction > 0.85 {
 		pulse = 0.5 + 0.5*math.Sin(g.levelSeconds*8)
 	}
-	g.hud.DrawProgress(screen, fraction, g.gaiaIcon, finish, pulse)
+	g.hud.DrawProgress(screen, fraction, g.gaiaIcon, g.finishImage, pulse)
 }
 
 // backOut overshoots a little then settles: a playful pop-in.
